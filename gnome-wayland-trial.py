@@ -36,14 +36,14 @@ KEYS = {
     "/org/gnome/mutter/keybindings/toggle-tiled-right": "['<Alt>Right']",
     "/org/gnome/desktop/wm/keybindings/close": "['<Alt>F4']",
     "/org/gnome/shell/keybindings/toggle-application-view": "['<Alt>F3']",
-    "/org/gnome/shell/keybindings/show-screenshot-ui": "[]",
+    "/org/gnome/shell/keybindings/show-screenshot-ui": "@as []",
     "/org/gnome/shell/keybindings/screenshot-window": "['Print']",
     "/org/gnome/shell/extensions/window-list/grouping-mode": "'never'",
 }
 CUSTOM_SETTINGS = {}
 for binding, name, command_name, key in (
     ("power-off", "Power Off", "/usr/bin/gnome-session-quit --power-off", "<Alt>F5"),
-    ("terminal", "Terminal", "/usr/bin/gnome-terminal", "<Alt>t"),
+    ("terminal", "Terminal", "/usr/bin/x-terminal-emulator", "<Alt>t"),
     ("files", "Files", "/usr/bin/nautilus", "<Alt>f"),
 ):
     CUSTOM_SETTINGS.update({
@@ -131,7 +131,7 @@ def apply():
         raise ValueError("Refusing to modify symlinked configuration directories.")
     if not os.access("/usr/bin/gnome-session-quit", os.X_OK):
         raise ValueError("Missing /usr/bin/gnome-session-quit.")
-    for executable in ("/usr/bin/gnome-terminal", "/usr/bin/nautilus"):
+    for executable in ("/usr/bin/x-terminal-emulator", "/usr/bin/nautilus"):
         if not os.access(executable, os.X_OK):
             raise ValueError(f"Missing {executable}; install the Ubuntu desktop app first.")
     if command("gsettings", "get", "org.gnome.shell", "disable-user-extensions", capture=True) != "false":

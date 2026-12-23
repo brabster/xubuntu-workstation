@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Conventional scrolling in the desktop trial**: disable natural scrolling for touchpads and mice, and leave existing configuration-directory permissions unchanged.
 - **Root-only trial invocation**: install trial packages as root without sudo, then apply and restore settings through the explicitly selected logged-in user's D-Bus session.
 - **GNOME usability refinements**: add Alt+F3 application search, Alt+T Terminal, Alt+F Files, Alt+F5 power-off confirmation, conventional Alt-arrow tiling, a dark color preference to improve window-list contrast, and direct focused-window screenshots on Print.
+- **Default terminal and screenshot settings corrected**: Alt+T launches Ubuntu's `x-terminal-emulator` alternative instead of requiring GNOME Terminal, and the empty screenshot-UI binding is serialized as a typed GVariant string array (`@as []`) for dconf.
 
 ### Security
 

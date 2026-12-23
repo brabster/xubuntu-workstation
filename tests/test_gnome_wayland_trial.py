@@ -98,7 +98,13 @@ class GnomeTrialTests(unittest.TestCase):
         self.assertEqual(
             "['<Alt>F3']", self.values["/org/gnome/shell/keybindings/toggle-application-view"]
         )
-        self.assertEqual("[]", self.values["/org/gnome/shell/keybindings/show-screenshot-ui"])
+        self.assertEqual(
+            trial.variant_list([]),
+            trial.KEYS["/org/gnome/shell/keybindings/show-screenshot-ui"],
+        )
+        self.assertEqual(
+            "@as []", self.values["/org/gnome/shell/keybindings/show-screenshot-ui"]
+        )
         self.assertEqual(
             "['Print']", self.values["/org/gnome/shell/keybindings/screenshot-window"]
         )
@@ -123,6 +129,10 @@ class GnomeTrialTests(unittest.TestCase):
         )
         self.assertEqual(
             "'<Alt>t'", self.values[trial.CUSTOM_BINDINGS["terminal"] + "binding"]
+        )
+        self.assertEqual(
+            "'/usr/bin/x-terminal-emulator'",
+            self.values[trial.CUSTOM_BINDINGS["terminal"] + "command"],
         )
         self.assertEqual(
             "'<Alt>f'", self.values[trial.CUSTOM_BINDINGS["files"] + "binding"]

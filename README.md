@@ -44,7 +44,7 @@ disk encryption, or clipboard clearing.
    window-list should use its light-on-dark styling; verify the contrast
    visually. GTK applications may also switch to dark colors.
 6. Test Alt+F3 to open the applications view, then type to search; Alt+T opens
-   Terminal; Alt+F opens Files. Alt+Left/Right tiles windows, Alt+F4 closes a
+   the system's default terminal; Alt+F opens Files. Alt+Left/Right tiles windows, Alt+F4 closes a
    window, and Alt+F5 opens the power-off confirmation; cancel it. Alt+F5
    replaces the normal restore/unmaximize action. These global shortcuts take
    precedence over app shortcuts, including browser back/forward on Alt+Left/
