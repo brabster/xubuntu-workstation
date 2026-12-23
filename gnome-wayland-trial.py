@@ -1,0 +1,162 @@
+#!/usr/bin/python3
+"""Try the proposed GNOME desktop settings in the current user session."""
+
+import ast
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+HOME = Path.home()
+STATE = HOME / ".local/state/gnome-wayland-trial"
+ENV_FILE = HOME / ".config/environment.d/90-gnome-wayland-trial.conf"
+ENV_CONTENT = (
+    "MOZ_ENABLE_WAYLAND=1\n"
+    "ELECTRON_OZONE_PLATFORM_HINT=auto\n"
+    "QT_QPA_PLATFORM=wayland;xcb\n"
+)
+CUSTOM = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/"
+KEYS = {
+    "/org/gnome/mutter/dynamic-workspaces": "false",
+    "/org/gnome/desktop/wm/preferences/num-workspaces": "1",
+    "/org/gnome/desktop/interface/enable-animations": "false",
+    "/org/gnome/mutter/keybindings/toggle-tiled-left": "['<Super>Left']",
+    "/org/gnome/mutter/keybindings/toggle-tiled-right": "['<Super>Right']",
+    "/org/gnome/desktop/wm/keybindings/close": "['<Alt>F4']",
+    "/org/gnome/shell/extensions/window-list/grouping-mode": "'never'",
+    CUSTOM + "name": "'Power Off'",
+    CUSTOM + "command": "'/usr/bin/gnome-session-quit --power-off'",
+    CUSTOM + "binding": "'<Primary>F4'",
+}
+ENABLED = "/org/gnome/shell/enabled-extensions"
+DISABLED = "/org/gnome/shell/disabled-extensions"
+SHORTCUTS = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
+WINDOW_LIST = "window-list@gnome-shell-extensions.gcampax.github.com"
+UBUNTU_EXTENSIONS = {"ubuntu-dock@ubuntu.com", "ding@rastersoft.com"}
+
+
+def command(*args, capture=False):
+    result = subprocess.run(args, check=True, text=True, capture_output=capture)
+    return result.stdout.strip() if capture else None
+
+
+def settings_list(schema, key):
+    value = command("gsettings", "get", schema, key, capture=True)
+    if value.startswith("@as "):
+        value = value[4:]
+    result = ast.literal_eval(value)
+    if not isinstance(result, list) or not all(isinstance(item, str) for item in result):
+        raise ValueError(f"Unexpected {schema} {key} value")
+    return result
+
+
+def variant_list(values):
+    return json.dumps(values, ensure_ascii=False)
+
+
+def check_session():
+    if os.geteuid() == 0:
+        raise ValueError("Run as the logged-in user, not with sudo.")
+    if os.environ.get("XDG_SESSION_TYPE") != "wayland" or not os.environ.get("WAYLAND_DISPLAY"):
+        raise ValueError("Log in to an Ubuntu GNOME Wayland session first.")
+    if not os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+        raise ValueError("Run from a terminal in the graphical user session.")
+    if "GNOME" not in os.environ.get("XDG_CURRENT_DESKTOP", "").upper():
+        raise ValueError("This trial is intended for Ubuntu GNOME.")
+
+
+def undo():
+    state_file = STATE / "settings.json"
+    if not state_file.is_file():
+        raise ValueError("No saved trial settings found.")
+    saved = json.loads(state_file.read_text(encoding="utf-8"))
+    for key, value in saved.items():
+        if value is None:
+            command("dconf", "reset", key)
+        else:
+            command("dconf", "write", key, value)
+    if ENV_FILE.is_file() and not ENV_FILE.is_symlink():
+        if ENV_FILE.read_text(encoding="utf-8") == ENV_CONTENT:
+            ENV_FILE.unlink()
+        else:
+            print(f"Kept modified environment file: {ENV_FILE}")
+    state_file.unlink()
+    STATE.rmdir()
+    print("Settings restored. Log out and back in; installed packages remain.")
+
+
+def apply():
+    if STATE.exists() or STATE.is_symlink():
+        raise ValueError(f"Trial state already exists at {STATE}; undo it first.")
+    if ENV_FILE.exists() or ENV_FILE.is_symlink():
+        raise ValueError(f"Will not overwrite existing file: {ENV_FILE}")
+    print("Installing Ubuntu packages gnome-shell-extensions and dconf-cli with sudo.", flush=True)
+    command("sudo", "apt-get", "update")
+    command("sudo", "apt-get", "install", "-y", "gnome-shell-extensions", "dconf-cli")
+    if not os.access("/usr/bin/gnome-session-quit", os.X_OK):
+        raise ValueError("Missing /usr/bin/gnome-session-quit.")
+    if command("gsettings", "get", "org.gnome.shell", "disable-user-extensions", capture=True) != "false":
+        raise ValueError("GNOME user extensions are globally disabled; enable them before the trial.")
+    if command("dconf", "list", CUSTOM, capture=True):
+        raise ValueError("The trial shortcut path is already in use.")
+
+    enabled = settings_list("org.gnome.shell", "enabled-extensions")
+    disabled = settings_list("org.gnome.shell", "disabled-extensions")
+    shortcuts = settings_list("org.gnome.settings-daemon.plugins.media-keys", "custom-keybindings")
+    if CUSTOM in shortcuts:
+        raise ValueError("The trial shortcut is already registered.")
+    enabled = [item for item in enabled if item not in UBUNTU_EXTENSIONS and item != WINDOW_LIST]
+    enabled.append(WINDOW_LIST)
+    disabled = [item for item in disabled if item not in UBUNTU_EXTENSIONS and item != WINDOW_LIST]
+    disabled.extend(sorted(UBUNTU_EXTENSIONS))
+    values = dict(KEYS)
+    values.update({
+        ENABLED: variant_list(enabled),
+        DISABLED: variant_list(disabled),
+        SHORTCUTS: variant_list(shortcuts + [CUSTOM]),
+    })
+
+    saved = {}
+    for key in values:
+        value = command("dconf", "read", key, capture=True)
+        saved[key] = value or None
+    STATE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    STATE.mkdir(mode=0o700)
+    state_file = STATE / "settings.json"
+    fd = os.open(state_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as output:
+        json.dump(saved, output)
+    print(f"Original settings saved in {state_file}", flush=True)
+
+    ENV_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(HOME / ".config", 0o700)
+    os.chmod(ENV_FILE.parent, 0o700)
+    fd = os.open(ENV_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as output:
+        output.write(ENV_CONTENT)
+    for key, value in values.items():
+        command("dconf", "write", key, value)
+    print("Trial settings applied. Log out and back in to load extensions and environment.")
+    print(f"To undo: python3 {Path(__file__).resolve()} --undo")
+
+
+def main():
+    if sys.argv[1:] not in ([], ["--undo"]):
+        raise ValueError("Usage: python3 gnome-wayland-trial.py [--undo]")
+    check_session()
+    if sys.argv[1:]:
+        undo()
+    else:
+        apply()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"Trial failed: {error}", file=sys.stderr)
+        if (STATE / "settings.json").is_file():
+            print("Saved settings are available: rerun this script with --undo.", file=sys.stderr)
+        sys.exit(1)

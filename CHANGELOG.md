@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [PR #114 - Trial Ubuntu GNOME Wayland desktop](https://github.com/brabster/xubuntu-workstation/pull/114)
+
+### Added
+
+- **Standalone GNOME Wayland trial**: provides a USB-copyable script and test procedure for the proposed desktop preferences, with restoration of the changed user settings.
+
+### Security
+
+- **Trial scope is limited**: settings and a private environment file are changed only for the logged-in user; packages are installed from the configured APT sources using sudo. The threat is an unwanted or persistent configuration change; backups, overwrite checks and an undo command reduce that risk, though undo does not remove packages. Net risk is limited to the opted-in trial; it does not configure firewall or other workstation controls. This supports Cyber Essentials secure-configuration and least-privilege practices without claiming a hardened system.
+
 ## [PR #107 - Use standard OS release information](https://github.com/brabster/xubuntu-workstation/pull/107)
 
 ### Fixed

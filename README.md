@@ -16,6 +16,49 @@ You are welcome to raise issues and submit pull requests but **I reserve the abs
 
 See [CHANGELOG.md](./CHANGELOG.md) for summaries of changes and reasons.
 
+## Trial: Ubuntu GNOME Wayland desktop
+
+This is a standalone desktop experiment, not the workstation playbook or a
+complete security setup. It does not configure UFW, NordVPN, applications,
+disk encryption, or clipboard clearing.
+
+1. Back up your data. Use a disposable machine or disk: installing Ubuntu can
+   erase its target disk. Download and verify an official Ubuntu Desktop LTS
+   image and create an installer USB using Ubuntu's instructions.
+2. Copy `gnome-wayland-trial.py` onto a separate ordinary USB storage device.
+   The script does not create or erase USB devices.
+3. Install Ubuntu Desktop using the default application selection. If testing
+   the intended installation, select passphrase-based disk encryption, not
+   TPM-backed encryption. Log in to the Ubuntu Wayland session and connect to
+   the internet.
+4. Insert the USB device. From a terminal in the graphical session, run
+   `python3 /path/to/usb/gnome-wayland-trial.py` as the normal user, **not**
+   with `sudo`. The script asks for sudo only to install Ubuntu's
+   `gnome-shell-extensions` and `dconf-cli` packages.
+5. Log out and back in. Check that the dock and desktop icons are gone and
+   the bottom window list shows separate buttons for multiple windows of the
+   same application. Open Activities and verify there is only one workspace;
+   also try both monitors if available.
+6. Check Super+Left and Super+Right tile windows, Alt+F4 closes a window, and
+   Ctrl+F4 opens the power-off confirmation; cancel the confirmation. Confirm
+   animations are disabled. In a new terminal, check `echo "$XDG_SESSION_TYPE"`
+   reports `wayland` and `printenv MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT QT_QPA_PLATFORM`
+   reports the trial's three environment settings.
+7. Prefer password-manager autofill. If checking clipboard expiry, use a
+   harmless sample, not a password; no automatic clipboard clearing is added.
+8. To restore the saved settings, run
+   `python3 /path/to/usb/gnome-wayland-trial.py --undo` from the same user
+   account and log out and back in. Undo restores the specific settings saved
+   at the start, even if they were changed afterwards. It keeps installed
+   packages and leaves a trial environment file alone if you modified it.
+
+The script saves its backup under `~/.local/state/gnome-wayland-trial/` and
+refuses to overwrite an existing trial or environment file. If it stops
+after saving settings, run the undo command. It tightens permissions on
+`~/.config` and `~/.config/environment.d` to `0700`; undo does not revert
+those permissions. A full logout may end a live session, so an installed
+disposable system is preferable for testing across logins.
+
 ## Supporting Materials
 
 - [Show and Tell Video](https://www.youtube.com/watch?v=CyuGg4F850g)
