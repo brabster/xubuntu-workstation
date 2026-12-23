@@ -24,7 +24,7 @@ See [CHANGELOG.md](./CHANGELOG.md) for summaries of changes and reasons.
 
 ## Usage
 
-Install Ubuntu Desktop LTS using its default application selection, with passphrase-based disk encryption if encrypting the drive. Use a separate USB for this repository. The setup scripts erase their target USB device, so check the device path carefully before running them.
+Install Ubuntu Desktop LTS using its default application selection and passphrase-based disk encryption. Use a separate USB for this repository. The setup scripts erase their target USB device, so check the device path carefully before running them.
 
 The [next_install role](./roles/next_install) installs the USB setup scripts in a non-user-modifiable directory and grants the `install_users` group permission to run them. The scripts check that the target is a USB device, but this does not prevent data loss if the wrong device is selected.
 
@@ -48,7 +48,7 @@ The setup ends by configuring NordVPN. **Its network killswitch is OFF** until y
 - interrupt boot process, set USB as temp boot device
 - install Ubuntu Desktop using the default application selection (Ubuntu Desktop Minimal)
     - connect to the network now or during bootstrap
-    - if encrypting the drive, use passphrase-based LUKS encryption; do not enable TPM-backed encryption
+    - encrypt the drive with passphrase-based LUKS; do not enable TPM-backed encryption
 - allow reboot
 - remove USB
 - boot, decrypt and log in
@@ -75,7 +75,7 @@ A test script is provided to run on the target machine after installation as the
 ### OS install
 
 - Ubuntu Desktop Minimal install (minimise unneeded packages)
-- encrypt HDD with a passphrase (optionally the same password as user account; no TPM-backed encryption)
+- require passphrase-based LUKS disk encryption; do not enable TPM-backed encryption
 - remove any packages that I know I don't need
 - disable any services that I rarely need, add service-specific start/stop via sudoers
 
