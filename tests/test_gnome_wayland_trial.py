@@ -1,3 +1,4 @@
+import ast
 import importlib.util
 import json
 import os
@@ -32,6 +33,9 @@ class GnomeTrialTests(unittest.TestCase):
             trial.ENABLED: "['keep@example.com', 'ubuntu-dock@ubuntu.com']",
             trial.DISABLED: "['other@example.com']",
             trial.SHORTCUTS: "['/existing/']",
+            "/org/gnome/desktop/wm/keybindings/unmaximize": "['<Alt>F5', '<Super>Down']",
+            "/org/gnome/desktop/wm/keybindings/activate-window-menu":
+                "['<Alt>F3', '<Super>F3']",
             "/org/gnome/desktop/interface/enable-animations": "true",
         }
         self.calls = []
@@ -50,6 +54,9 @@ class GnomeTrialTests(unittest.TestCase):
                 "enabled-extensions": self.values[trial.ENABLED],
                 "disabled-extensions": self.values[trial.DISABLED],
                 "custom-keybindings": self.values[trial.SHORTCUTS],
+                "unmaximize": self.values["/org/gnome/desktop/wm/keybindings/unmaximize"],
+                "activate-window-menu":
+                    self.values["/org/gnome/desktop/wm/keybindings/activate-window-menu"],
             }[key]
         if args[:2] == ("gsettings", "list-schemas"):
             return "org.gnome.shell.extensions.window-list\n"
@@ -67,11 +74,35 @@ class GnomeTrialTests(unittest.TestCase):
 
     def test_apply_and_undo_preserve_existing_settings(self):
         original = dict(self.values)
+        self.assertEqual("@as []", trial.variant_list([]))
         trial.apply()
         self.assertEqual("false", self.values["/org/gnome/mutter/dynamic-workspaces"])
         self.assertEqual("1", self.values["/org/gnome/desktop/wm/preferences/num-workspaces"])
         self.assertEqual("false", self.values["/org/gnome/desktop/peripherals/mouse/natural-scroll"])
         self.assertEqual("false", self.values["/org/gnome/desktop/peripherals/touchpad/natural-scroll"])
+        self.assertEqual("'prefer-dark'", self.values["/org/gnome/desktop/interface/color-scheme"])
+        self.assertEqual(
+            ["<Super>Down"],
+            ast.literal_eval(self.values["/org/gnome/desktop/wm/keybindings/unmaximize"]),
+        )
+        self.assertEqual(
+            ["<Super>F3"],
+            ast.literal_eval(
+                self.values["/org/gnome/desktop/wm/keybindings/activate-window-menu"]
+            ),
+        )
+        self.assertEqual("['<Alt>Left']", self.values["/org/gnome/mutter/keybindings/toggle-tiled-left"])
+        self.assertEqual(
+            "['<Alt>Right']", self.values["/org/gnome/mutter/keybindings/toggle-tiled-right"]
+        )
+        self.assertEqual(
+            "['<Alt>F3']", self.values["/org/gnome/shell/keybindings/toggle-application-view"]
+        )
+        self.assertEqual("[]", self.values["/org/gnome/shell/keybindings/show-screenshot-ui"])
+        self.assertEqual(
+            "['Print']", self.values["/org/gnome/shell/keybindings/screenshot-window"]
+        )
+        self.assertEqual("['<Alt>F4']", self.values["/org/gnome/desktop/wm/keybindings/close"])
         self.assertEqual(
             ["keep@example.com", trial.WINDOW_LIST], json.loads(self.values[trial.ENABLED])
         )
@@ -80,7 +111,21 @@ class GnomeTrialTests(unittest.TestCase):
             json.loads(self.values[trial.DISABLED]),
         )
         self.assertEqual(
-            ["/existing/", trial.CUSTOM], json.loads(self.values[trial.SHORTCUTS])
+            ["/existing/", *trial.CUSTOM_BINDINGS.values()],
+            json.loads(self.values[trial.SHORTCUTS]),
+        )
+        self.assertEqual(
+            "'/usr/bin/gnome-session-quit --power-off'",
+            self.values[trial.CUSTOM_BINDINGS["power-off"] + "command"],
+        )
+        self.assertEqual(
+            "'<Alt>F5'", self.values[trial.CUSTOM_BINDINGS["power-off"] + "binding"]
+        )
+        self.assertEqual(
+            "'<Alt>t'", self.values[trial.CUSTOM_BINDINGS["terminal"] + "binding"]
+        )
+        self.assertEqual(
+            "'<Alt>f'", self.values[trial.CUSTOM_BINDINGS["files"] + "binding"]
         )
         self.assertEqual(trial.ENV_CONTENT, trial.ENV_FILE.read_text())
         self.assertEqual(0o600, trial.ENV_FILE.stat().st_mode & 0o777)

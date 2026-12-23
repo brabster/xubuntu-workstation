@@ -40,18 +40,25 @@ disk encryption, or clipboard clearing.
 5. Log out and back in. Check that the dock and desktop icons are gone and
    the bottom window list shows separate buttons for multiple windows of the
    same application. Open Activities and verify there is only one workspace;
-   also try both monitors if available.
-6. Check Super+Left and Super+Right tile windows, Alt+F4 closes a window, and
-   Ctrl+F4 opens the power-off confirmation; cancel the confirmation. The global
-   Ctrl+F4 shortcut takes precedence over close-tab in browsers and terminals.
-   Confirm animations are disabled, and test that scrolling follows the
-   conventional direction (scroll down to move down). In a new terminal, check
-   `echo "$XDG_SESSION_TYPE"`
-   reports `wayland` and `printenv MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT QT_QPA_PLATFORM`
+   also try both monitors if available. The trial prefers dark colors so the
+   window-list should use its light-on-dark styling; verify the contrast
+   visually. GTK applications may also switch to dark colors.
+6. Test Alt+F3 to open the applications view, then type to search; Alt+T opens
+   Terminal; Alt+F opens Files. Alt+Left/Right tiles windows, Alt+F4 closes a
+   window, and Alt+F5 opens the power-off confirmation; cancel it. Alt+F5
+   replaces the normal restore/unmaximize action. These global shortcuts take
+   precedence over app shortcuts, including browser back/forward on Alt+Left/
+   Right and app menu shortcuts on Alt+F or Alt+T; those two are especially
+   likely to override menu mnemonics in applications. Confirm animations are
+   disabled and scrolling is conventional (scroll down to move down).
+7. Press Print to capture the focused window directly, without opening the
+   region-selection interface. Confirm the screenshot is saved as expected.
+   In a new terminal, check `echo "$XDG_SESSION_TYPE"` reports `wayland` and
+   `printenv MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT QT_QPA_PLATFORM`
    reports the trial's three environment settings.
-7. Prefer password-manager autofill. If checking clipboard expiry, use a
+8. Prefer password-manager autofill. If checking clipboard expiry, use a
    harmless sample, not a password; no automatic clipboard clearing is added.
-8. To restore the saved settings, run
+9. To restore the saved settings, run
    `python3 /path/to/usb/gnome-wayland-trial.py --user YOUR_USERNAME --undo`
    from a root shell. Undo restores the specific settings saved at the start,
    even if they were changed afterwards. It keeps installed packages and

@@ -18,21 +18,39 @@ ENV_CONTENT = (
     "ELECTRON_OZONE_PLATFORM_HINT=auto\n"
     "QT_QPA_PLATFORM=wayland;xcb\n"
 )
-CUSTOM = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/"
+CUSTOM_ROOT = (
+    "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/"
+)
+CUSTOM_BINDINGS = {
+    name: CUSTOM_ROOT + name + "/"
+    for name in ("power-off", "terminal", "files")
+}
 KEYS = {
     "/org/gnome/mutter/dynamic-workspaces": "false",
     "/org/gnome/desktop/wm/preferences/num-workspaces": "1",
     "/org/gnome/desktop/interface/enable-animations": "false",
+    "/org/gnome/desktop/interface/color-scheme": "'prefer-dark'",
     "/org/gnome/desktop/peripherals/mouse/natural-scroll": "false",
     "/org/gnome/desktop/peripherals/touchpad/natural-scroll": "false",
-    "/org/gnome/mutter/keybindings/toggle-tiled-left": "['<Super>Left']",
-    "/org/gnome/mutter/keybindings/toggle-tiled-right": "['<Super>Right']",
+    "/org/gnome/mutter/keybindings/toggle-tiled-left": "['<Alt>Left']",
+    "/org/gnome/mutter/keybindings/toggle-tiled-right": "['<Alt>Right']",
     "/org/gnome/desktop/wm/keybindings/close": "['<Alt>F4']",
+    "/org/gnome/shell/keybindings/toggle-application-view": "['<Alt>F3']",
+    "/org/gnome/shell/keybindings/show-screenshot-ui": "[]",
+    "/org/gnome/shell/keybindings/screenshot-window": "['Print']",
     "/org/gnome/shell/extensions/window-list/grouping-mode": "'never'",
-    CUSTOM + "name": "'Power Off'",
-    CUSTOM + "command": "'/usr/bin/gnome-session-quit --power-off'",
-    CUSTOM + "binding": "'<Primary>F4'",
 }
+CUSTOM_SETTINGS = {}
+for binding, name, command_name, key in (
+    ("power-off", "Power Off", "/usr/bin/gnome-session-quit --power-off", "<Alt>F5"),
+    ("terminal", "Terminal", "/usr/bin/gnome-terminal", "<Alt>t"),
+    ("files", "Files", "/usr/bin/nautilus", "<Alt>f"),
+):
+    CUSTOM_SETTINGS.update({
+        CUSTOM_BINDINGS[binding] + "name": repr(name),
+        CUSTOM_BINDINGS[binding] + "command": repr(command_name),
+        CUSTOM_BINDINGS[binding] + "binding": repr(key),
+    })
 ENABLED = "/org/gnome/shell/enabled-extensions"
 DISABLED = "/org/gnome/shell/disabled-extensions"
 SHORTCUTS = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
@@ -59,6 +77,8 @@ def settings_list(schema, key):
 
 
 def variant_list(values):
+    if not values:
+        return "@as []"
     return json.dumps(values, ensure_ascii=False)
 
 
@@ -111,29 +131,43 @@ def apply():
         raise ValueError("Refusing to modify symlinked configuration directories.")
     if not os.access("/usr/bin/gnome-session-quit", os.X_OK):
         raise ValueError("Missing /usr/bin/gnome-session-quit.")
+    for executable in ("/usr/bin/gnome-terminal", "/usr/bin/nautilus"):
+        if not os.access(executable, os.X_OK):
+            raise ValueError(f"Missing {executable}; install the Ubuntu desktop app first.")
     if command("gsettings", "get", "org.gnome.shell", "disable-user-extensions", capture=True) != "false":
         raise ValueError("GNOME user extensions are globally disabled; enable them before the trial.")
     if command("gsettings", "list-schemas", capture=True).splitlines().count(
         "org.gnome.shell.extensions.window-list"
     ) != 1:
         raise ValueError("Window List schema is unavailable after installing GNOME Shell extensions.")
-    if command("dconf", "list", CUSTOM, capture=True):
+    if command("dconf", "list", CUSTOM_ROOT, capture=True):
         raise ValueError("The trial shortcut path is already in use.")
 
     enabled = settings_list("org.gnome.shell", "enabled-extensions")
     disabled = settings_list("org.gnome.shell", "disabled-extensions")
     shortcuts = settings_list("org.gnome.settings-daemon.plugins.media-keys", "custom-keybindings")
-    if CUSTOM in shortcuts:
-        raise ValueError("The trial shortcut is already registered.")
+    if any(path in shortcuts for path in CUSTOM_BINDINGS.values()):
+        raise ValueError("A trial shortcut is already registered.")
     enabled = [item for item in enabled if item not in UBUNTU_EXTENSIONS and item != WINDOW_LIST]
     enabled.append(WINDOW_LIST)
     disabled = [item for item in disabled if item not in UBUNTU_EXTENSIONS and item != WINDOW_LIST]
     disabled.extend(sorted(UBUNTU_EXTENSIONS))
     values = dict(KEYS)
+    unmaximize_key = "/org/gnome/desktop/wm/keybindings/unmaximize"
+    unmaximize = settings_list("org.gnome.desktop.wm.keybindings", "unmaximize")
+    values[unmaximize_key] = variant_list(
+        [binding for binding in unmaximize if binding != "<Alt>F5"]
+    )
+    window_menu_key = "/org/gnome/desktop/wm/keybindings/activate-window-menu"
+    window_menu = settings_list("org.gnome.desktop.wm.keybindings", "activate-window-menu")
+    values[window_menu_key] = variant_list(
+        [binding for binding in window_menu if binding != "<Alt>F3"]
+    )
+    values.update(CUSTOM_SETTINGS)
     values.update({
         ENABLED: variant_list(enabled),
         DISABLED: variant_list(disabled),
-        SHORTCUTS: variant_list(shortcuts + [CUSTOM]),
+        SHORTCUTS: variant_list(shortcuts + list(CUSTOM_BINDINGS.values())),
     })
 
     saved = {}
@@ -157,7 +191,13 @@ def apply():
     for key, value in values.items():
         command("dconf", "write", key, value)
     print("Trial settings applied. Log out and back in to load extensions and environment.")
-    print("Ctrl+F4 opens power-off confirmation instead of closing a browser or terminal tab.")
+    print("Alt+F5 opens the power-off confirmation; cancel it while testing.")
+    print("Alt+F4 closes a window; Alt+F3 opens the applications view.")
+    print("Alt+T opens Terminal; Alt+F opens Files.")
+    print("Print captures the focused window directly.")
+    print("Alt+Left/Right tiling overrides browser back/forward shortcuts.")
+    print("Alt+F5 overrides the usual restore/unmaximize shortcut.")
+    print("The dark color preference may also make GTK apps use dark colors.")
     print(
         f"To undo: python3 {Path(__file__).resolve()} --user {os.environ.get('USER', '')} --undo"
     )
