@@ -46,7 +46,10 @@ def settings_list(schema, key):
     value = command("gsettings", "get", schema, key, capture=True)
     if value.startswith("@as "):
         value = value[4:]
-    result = ast.literal_eval(value)
+    try:
+        result = ast.literal_eval(value)
+    except (SyntaxError, ValueError) as error:
+        raise ValueError(f"Unexpected {schema} {key} value") from error
     if not isinstance(result, list) or not all(isinstance(item, str) for item in result):
         raise ValueError(f"Unexpected {schema} {key} value")
     return result
@@ -59,10 +62,13 @@ def variant_list(values):
 def check_session():
     if os.geteuid() == 0:
         raise ValueError("Run as the logged-in user, not with sudo.")
-    if os.environ.get("XDG_SESSION_TYPE") != "wayland" or not os.environ.get("WAYLAND_DISPLAY"):
-        raise ValueError("Log in to an Ubuntu GNOME Wayland session first.")
     if not os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
         raise ValueError("Run from a terminal in the graphical user session.")
+
+
+def check_wayland():
+    if os.environ.get("XDG_SESSION_TYPE") != "wayland" or not os.environ.get("WAYLAND_DISPLAY"):
+        raise ValueError("Log in to an Ubuntu GNOME Wayland session first.")
     if "GNOME" not in os.environ.get("XDG_CURRENT_DESKTOP", "").upper():
         raise ValueError("This trial is intended for Ubuntu GNOME.")
 
@@ -70,6 +76,12 @@ def check_session():
 def undo():
     state_file = STATE / "settings.json"
     if not state_file.is_file():
+        pending = STATE / "settings.pending"
+        if STATE.is_dir() and set(STATE.iterdir()) <= {pending}:
+            pending.unlink(missing_ok=True)
+            STATE.rmdir()
+            print("Incomplete backup removed; no trial settings were applied.")
+            return
         raise ValueError("No saved trial settings found.")
     saved = json.loads(state_file.read_text(encoding="utf-8"))
     for key, value in saved.items():
@@ -92,13 +104,15 @@ def apply():
         raise ValueError(f"Trial state already exists at {STATE}; undo it first.")
     if ENV_FILE.exists() or ENV_FILE.is_symlink():
         raise ValueError(f"Will not overwrite existing file: {ENV_FILE}")
-    print("Installing Ubuntu packages gnome-shell-extensions and dconf-cli with sudo.", flush=True)
-    command("sudo", "apt-get", "update")
-    command("sudo", "apt-get", "install", "-y", "gnome-shell-extensions", "dconf-cli")
+    if (HOME / ".config").is_symlink() or ENV_FILE.parent.is_symlink():
+        raise ValueError("Refusing to modify symlinked configuration directories.")
     if not os.access("/usr/bin/gnome-session-quit", os.X_OK):
         raise ValueError("Missing /usr/bin/gnome-session-quit.")
     if command("gsettings", "get", "org.gnome.shell", "disable-user-extensions", capture=True) != "false":
         raise ValueError("GNOME user extensions are globally disabled; enable them before the trial.")
+    print("Installing Ubuntu packages gnome-shell-extensions and dconf-cli with sudo.", flush=True)
+    command("sudo", "apt-get", "update")
+    command("sudo", "apt-get", "install", "-y", "gnome-shell-extensions", "dconf-cli")
     if command("dconf", "list", CUSTOM, capture=True):
         raise ValueError("The trial shortcut path is already in use.")
 
@@ -125,9 +139,11 @@ def apply():
     STATE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     STATE.mkdir(mode=0o700)
     state_file = STATE / "settings.json"
-    fd = os.open(state_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    pending = STATE / "settings.pending"
+    fd = os.open(pending, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as output:
         json.dump(saved, output)
+    pending.replace(state_file)
     print(f"Original settings saved in {state_file}", flush=True)
 
     ENV_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -139,6 +155,7 @@ def apply():
     for key, value in values.items():
         command("dconf", "write", key, value)
     print("Trial settings applied. Log out and back in to load extensions and environment.")
+    print("Ctrl+F4 opens power-off confirmation instead of closing a browser or terminal tab.")
     print(f"To undo: python3 {Path(__file__).resolve()} --undo")
 
 
@@ -149,6 +166,7 @@ def main():
     if sys.argv[1:]:
         undo()
     else:
+        check_wayland()
         apply()
 
 

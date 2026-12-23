@@ -108,10 +108,21 @@ class GnomeTrialTests(unittest.TestCase):
         self.assertEqual("user change", trial.ENV_FILE.read_text())
 
     def test_wrong_session_rejected(self):
-        with patch.object(trial.os, "geteuid", return_value=1000):
-            with patch.dict(trial.os.environ, {"XDG_SESSION_TYPE": "x11"}, clear=True):
-                with self.assertRaisesRegex(ValueError, "Wayland"):
-                    trial.check_session()
+        with patch.dict(trial.os.environ, {"XDG_SESSION_TYPE": "x11"}, clear=True):
+            with self.assertRaisesRegex(ValueError, "Wayland"):
+                trial.check_wayland()
+
+    def test_incomplete_backup_can_be_cleaned_up(self):
+        trial.STATE.mkdir(parents=True)
+        (trial.STATE / "settings.pending").write_text("incomplete")
+        trial.undo()
+        self.assertFalse(trial.STATE.exists())
+
+    def test_symlinked_config_is_rejected(self):
+        (trial.HOME / ".config").symlink_to(trial.HOME, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "symlinked"):
+            trial.apply()
+        self.assertEqual([], self.calls)
 
 
 if __name__ == "__main__":
