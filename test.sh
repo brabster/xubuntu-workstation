@@ -37,6 +37,8 @@ echo
 echo "Checking GNOME desktop defaults"
 test "$(gsettings get org.gnome.mutter dynamic-workspaces)" = "false"
 test "$(gsettings get org.gnome.desktop.wm.preferences num-workspaces)" = "1"
+test "$(gsettings get org.gnome.desktop.interface enable-animations)" = "false"
+test "$(gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"
 test "$(gsettings get org.gnome.desktop.peripherals.mouse natural-scroll)" = "false"
 test "$(gsettings get org.gnome.desktop.peripherals.touchpad natural-scroll)" = "false"
 test "$(gsettings get org.gnome.mutter.keybindings toggle-tiled-left)" = "['<Alt><Shift>Left']"
@@ -54,6 +56,17 @@ test "$(gsettings get org.gnome.shell.extensions.window-list grouping-mode)" = "
 gsettings get org.gnome.shell disabled-extensions | grep -F ubuntu-dock@ubuntu.com
 gsettings get org.gnome.shell disabled-extensions | grep -F ding@rastersoft.com
 gnome-extensions list --enabled | grep -Fx window-list@gnome-shell-extensions.gcampax.github.com
+dconf read /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings | grep -F gnome-wayland-trial/power-off/
+dconf read /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings | grep -F gnome-wayland-trial/terminal/
+dconf read /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings | grep -F gnome-wayland-trial/files/
+dconf read /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/power-off/command | grep -Fx "'/usr/bin/gnome-session-quit --power-off'"
+dconf read /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/power-off/binding | grep -Fx "'<Alt>F5'"
+dconf read /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/terminal/binding | grep -Fx "'<Alt>t'"
+terminal_command=$(dconf read /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/terminal/command)
+case "${terminal_command}" in
+    "'/usr/bin/xdg-terminal-exec'"|"'/usr/bin/x-terminal-emulator'") ;;
+    *) echo "Terminal shortcut does not use the configured system default"; exit 1 ;;
+esac
 dconf read /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/files/command | grep -Fx "'/usr/bin/nautilus --new-window'"
 test "${XDG_SESSION_TYPE}" = "wayland"
 test "${MOZ_ENABLE_WAYLAND}" = "1"
