@@ -40,17 +40,6 @@ KEYS = {
     "/org/gnome/shell/keybindings/screenshot-window": "['Print']",
     "/org/gnome/shell/extensions/window-list/grouping-mode": "'never'",
 }
-CUSTOM_SETTINGS = {}
-for binding, name, command_name, key in (
-    ("power-off", "Power Off", "/usr/bin/gnome-session-quit --power-off", "<Alt>F5"),
-    ("terminal", "Terminal", "/usr/bin/x-terminal-emulator", "<Alt>t"),
-    ("files", "Files", "/usr/bin/nautilus", "<Alt>f"),
-):
-    CUSTOM_SETTINGS.update({
-        CUSTOM_BINDINGS[binding] + "name": repr(name),
-        CUSTOM_BINDINGS[binding] + "command": repr(command_name),
-        CUSTOM_BINDINGS[binding] + "binding": repr(key),
-    })
 ENABLED = "/org/gnome/shell/enabled-extensions"
 DISABLED = "/org/gnome/shell/disabled-extensions"
 SHORTCUTS = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
@@ -80,6 +69,35 @@ def variant_list(values):
     if not values:
         return "@as []"
     return json.dumps(values, ensure_ascii=False)
+
+
+def resolve_terminal_launcher():
+    xdg_launcher = "/usr/bin/xdg-terminal-exec"
+    if os.access(xdg_launcher, os.X_OK):
+        result = subprocess.run(
+            (xdg_launcher, "--print-id"), check=False, text=True, capture_output=True
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return xdg_launcher
+    alternatives_launcher = "/usr/bin/x-terminal-emulator"
+    if os.access(alternatives_launcher, os.X_OK):
+        return alternatives_launcher
+    raise ValueError("No default terminal launcher found; install or configure a terminal emulator.")
+
+
+def custom_settings(terminal_launcher):
+    settings = {}
+    for binding, name, command_name, key in (
+        ("power-off", "Power Off", "/usr/bin/gnome-session-quit --power-off", "<Alt>F5"),
+        ("terminal", "Terminal", terminal_launcher, "<Alt>t"),
+        ("files", "Files", "/usr/bin/nautilus", "<Alt>f"),
+    ):
+        settings.update({
+            CUSTOM_BINDINGS[binding] + "name": repr(name),
+            CUSTOM_BINDINGS[binding] + "command": repr(command_name),
+            CUSTOM_BINDINGS[binding] + "binding": repr(key),
+        })
+    return settings
 
 
 def check_session():
@@ -131,9 +149,9 @@ def apply():
         raise ValueError("Refusing to modify symlinked configuration directories.")
     if not os.access("/usr/bin/gnome-session-quit", os.X_OK):
         raise ValueError("Missing /usr/bin/gnome-session-quit.")
-    for executable in ("/usr/bin/x-terminal-emulator", "/usr/bin/nautilus"):
-        if not os.access(executable, os.X_OK):
-            raise ValueError(f"Missing {executable}; install the Ubuntu desktop app first.")
+    terminal_launcher = resolve_terminal_launcher()
+    if not os.access("/usr/bin/nautilus", os.X_OK):
+        raise ValueError("Missing /usr/bin/nautilus; install the Ubuntu desktop app first.")
     if command("gsettings", "get", "org.gnome.shell", "disable-user-extensions", capture=True) != "false":
         raise ValueError("GNOME user extensions are globally disabled; enable them before the trial.")
     if command("gsettings", "list-schemas", capture=True).splitlines().count(
@@ -163,7 +181,7 @@ def apply():
     values[window_menu_key] = variant_list(
         [binding for binding in window_menu if binding != "<Alt>F3"]
     )
-    values.update(CUSTOM_SETTINGS)
+    values.update(custom_settings(terminal_launcher))
     values.update({
         ENABLED: variant_list(enabled),
         DISABLED: variant_list(disabled),

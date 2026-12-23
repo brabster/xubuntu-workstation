@@ -36,7 +36,9 @@ disk encryption, or clipboard clearing.
    `python3 /path/to/usb/gnome-wayland-trial.py --user YOUR_USERNAME`.
    The script installs Ubuntu's `gnome-shell-extensions` and `dconf-cli`
    packages as root, then applies settings to that user's active GNOME Wayland
-   session. It does not use sudo.
+   session. It does not use sudo or install a terminal emulator; Alt+T uses
+   the configured `xdg-terminal-exec` default when supported, otherwise the
+   system's `x-terminal-emulator` alternative.
 5. Log out and back in. Check that the dock and desktop icons are gone and
    the bottom window list shows separate buttons for multiple windows of the
    same application. Open Activities and verify there is only one workspace;

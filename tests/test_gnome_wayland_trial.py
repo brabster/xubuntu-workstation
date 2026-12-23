@@ -42,7 +42,15 @@ class GnomeTrialTests(unittest.TestCase):
         self.fail_key = None
         self.addCleanup(patch.stopall)
         patch.object(trial, "command", side_effect=self.command).start()
-        patch.object(trial.os, "access", return_value=True).start()
+        patch.object(
+            trial.os,
+            "access",
+            side_effect=lambda path, mode: path in {
+                "/usr/bin/gnome-session-quit",
+                "/usr/bin/x-terminal-emulator",
+                "/usr/bin/nautilus",
+            },
+        ).start()
 
     def command(self, *args, capture=False):
         self.calls.append(args)
@@ -144,6 +152,35 @@ class GnomeTrialTests(unittest.TestCase):
         self.assertEqual(original, self.values)
         self.assertFalse(trial.ENV_FILE.exists())
         self.assertFalse(trial.STATE.exists())
+
+    def test_terminal_launcher_prefers_supported_xdg_default(self):
+        xdg_launcher = "/usr/bin/xdg-terminal-exec"
+        with patch.object(trial.os, "access", return_value=True):
+            with patch.object(
+                trial.subprocess,
+                "run",
+                return_value=SimpleNamespace(
+                    returncode=0, stdout="org.gnome.Ptyxis.desktop\n"
+                ),
+            ) as run:
+                self.assertEqual(xdg_launcher, trial.resolve_terminal_launcher())
+        run.assert_called_once_with(
+            (xdg_launcher, "--print-id"), check=False, text=True, capture_output=True
+        )
+
+    def test_terminal_launcher_falls_back_to_system_alternative(self):
+        xdg_launcher = "/usr/bin/xdg-terminal-exec"
+        alternative = "/usr/bin/x-terminal-emulator"
+        with patch.object(trial.os, "access", return_value=True):
+            with patch.object(
+                trial.subprocess, "run", return_value=SimpleNamespace(returncode=2, stdout="")
+            ):
+                self.assertEqual(alternative, trial.resolve_terminal_launcher())
+
+    def test_terminal_launcher_fails_when_no_system_default_exists(self):
+        with patch.object(trial.os, "access", return_value=False):
+            with self.assertRaisesRegex(ValueError, "No default terminal launcher found"):
+                trial.resolve_terminal_launcher()
 
     def test_failed_apply_can_be_undone(self):
         original = dict(self.values)
