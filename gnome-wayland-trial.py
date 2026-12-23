@@ -22,6 +22,8 @@ KEYS = {
     "/org/gnome/mutter/dynamic-workspaces": "false",
     "/org/gnome/desktop/wm/preferences/num-workspaces": "1",
     "/org/gnome/desktop/interface/enable-animations": "false",
+    "/org/gnome/desktop/peripherals/mouse/natural-scroll": "false",
+    "/org/gnome/desktop/peripherals/touchpad/natural-scroll": "false",
     "/org/gnome/mutter/keybindings/toggle-tiled-left": "['<Super>Left']",
     "/org/gnome/mutter/keybindings/toggle-tiled-right": "['<Super>Right']",
     "/org/gnome/desktop/wm/keybindings/close": "['<Alt>F4']",
@@ -147,8 +149,6 @@ def apply():
     print(f"Original settings saved in {state_file}", flush=True)
 
     ENV_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(HOME / ".config", 0o700)
-    os.chmod(ENV_FILE.parent, 0o700)
     fd = os.open(ENV_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as output:
         output.write(ENV_CONTENT)

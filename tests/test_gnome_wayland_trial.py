@@ -66,6 +66,8 @@ class GnomeTrialTests(unittest.TestCase):
         trial.apply()
         self.assertEqual("false", self.values["/org/gnome/mutter/dynamic-workspaces"])
         self.assertEqual("1", self.values["/org/gnome/desktop/wm/preferences/num-workspaces"])
+        self.assertEqual("false", self.values["/org/gnome/desktop/peripherals/mouse/natural-scroll"])
+        self.assertEqual("false", self.values["/org/gnome/desktop/peripherals/touchpad/natural-scroll"])
         self.assertEqual(
             ["keep@example.com", trial.WINDOW_LIST], json.loads(self.values[trial.ENABLED])
         )
@@ -106,6 +108,15 @@ class GnomeTrialTests(unittest.TestCase):
         trial.ENV_FILE.write_text("user change")
         trial.undo()
         self.assertEqual("user change", trial.ENV_FILE.read_text())
+
+    def test_existing_config_permissions_are_unchanged(self):
+        config = trial.HOME / ".config"
+        config.mkdir()
+        config.chmod(0o755)
+        trial.apply()
+        self.assertEqual(0o755, config.stat().st_mode & 0o777)
+        trial.undo()
+        self.assertEqual(0o755, config.stat().st_mode & 0o777)
 
     def test_wrong_session_rejected(self):
         with patch.dict(trial.os.environ, {"XDG_SESSION_TYPE": "x11"}, clear=True):

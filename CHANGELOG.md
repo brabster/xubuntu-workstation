@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 
 - **Standalone GNOME Wayland trial**: provides a USB-copyable script and test procedure for the proposed desktop preferences, with restoration of the changed user settings.
+- **Conventional scrolling in the desktop trial**: disable natural scrolling for touchpads and mice, and leave existing configuration-directory permissions unchanged.
 
 ### Security
 

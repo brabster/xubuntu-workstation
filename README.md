@@ -42,8 +42,9 @@ disk encryption, or clipboard clearing.
 6. Check Super+Left and Super+Right tile windows, Alt+F4 closes a window, and
    Ctrl+F4 opens the power-off confirmation; cancel the confirmation. The global
    Ctrl+F4 shortcut takes precedence over close-tab in browsers and terminals.
-   Confirm
-   animations are disabled. In a new terminal, check `echo "$XDG_SESSION_TYPE"`
+   Confirm animations are disabled, and test that scrolling follows the
+   conventional direction (scroll down to move down). In a new terminal, check
+   `echo "$XDG_SESSION_TYPE"`
    reports `wayland` and `printenv MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT QT_QPA_PLATFORM`
    reports the trial's three environment settings.
 7. Prefer password-manager autofill. If checking clipboard expiry, use a
