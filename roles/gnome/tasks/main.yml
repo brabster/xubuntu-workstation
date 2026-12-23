@@ -1,0 +1,425 @@
+---
+- name: Install GNOME settings and extension tools
+  ansible.builtin.apt:
+    name:
+      - dconf-cli
+      - gnome-shell-extensions
+    state: present
+    update_cache: true
+
+- name: Get the configured user's numeric ID
+  ansible.builtin.command:
+    argv:
+      - id
+      - -u
+      - '{{ username }}'
+  register: gnome_user_uid_result
+  changed_when: false
+
+- name: Set the configured user's graphical-session environment
+  ansible.builtin.set_fact:
+    gnome_user_uid: '{{ gnome_user_uid_result.stdout | trim }}'
+    gnome_user_environment:
+      HOME: '{{ user_home }}'
+      XDG_RUNTIME_DIR: '/run/user/{{ gnome_user_uid_result.stdout | trim }}'
+      DBUS_SESSION_BUS_ADDRESS: >-
+        unix:path=/run/user/{{ gnome_user_uid_result.stdout | trim }}/bus
+      XDG_SESSION_TYPE: wayland
+      XDG_CURRENT_DESKTOP: ubuntu:GNOME
+
+- name: Check for the configured user's session bus
+  ansible.builtin.stat:
+    path: '/run/user/{{ gnome_user_uid }}/bus'
+  register: gnome_user_bus
+
+- name: Check for the configured user's GNOME Shell session
+  ansible.builtin.command:
+    argv:
+      - pgrep
+      - -u
+      - '{{ gnome_user_uid }}'
+      - -x
+      - gnome-shell
+  register: gnome_shell_session
+  changed_when: false
+  failed_when: false
+
+- name: Require the user to be logged in to GNOME
+  ansible.builtin.assert:
+    that:
+      - gnome_user_bus.stat.exists
+      - gnome_shell_session.rc == 0
+    fail_msg: >-
+      Run the workstation playbook from the configured user's active GNOME
+      desktop session.
+
+- name: Remove legacy Xfce and clipboard packages
+  ansible.builtin.apt:
+    name:
+      - xfconf
+      - xsel
+    state: absent
+
+- name: Remove legacy clipboard clearing job
+  ansible.builtin.cron:
+    name: clear_clipboard
+    user: '{{ username }}'
+    state: absent
+
+- name: Read the user's enabled GNOME extensions
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - gsettings
+      - get
+      - org.gnome.shell
+      - enabled-extensions
+  environment: '{{ gnome_user_environment }}'
+  register: gnome_enabled_extensions_result
+  changed_when: false
+
+- name: Read the user's disabled GNOME extensions
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - gsettings
+      - get
+      - org.gnome.shell
+      - disabled-extensions
+  environment: '{{ gnome_user_environment }}'
+  register: gnome_disabled_extensions_result
+  changed_when: false
+
+- name: Read the user's existing custom keybindings
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - gsettings
+      - get
+      - org.gnome.settings-daemon.plugins.media-keys
+      - custom-keybindings
+  environment: '{{ gnome_user_environment }}'
+  register: gnome_custom_keybindings_result
+  changed_when: false
+
+- name: Read the user's current unmaximize shortcut list
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - gsettings
+      - get
+      - org.gnome.desktop.wm.keybindings
+      - unmaximize
+  environment: '{{ gnome_user_environment }}'
+  register: gnome_unmaximize_result
+  changed_when: false
+
+- name: Read the user's current window-menu shortcut list
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - gsettings
+      - get
+      - org.gnome.desktop.wm.keybindings
+      - activate-window-menu
+  environment: '{{ gnome_user_environment }}'
+  register: gnome_window_menu_result
+  changed_when: false
+
+- name: Merge workstation extensions and shortcuts with existing user settings
+  ansible.builtin.set_fact:
+    gnome_window_list_extension: window-list@gnome-shell-extensions.gcampax.github.com
+    gnome_blocked_extensions:
+      - ubuntu-dock@ubuntu.com
+      - ding@rastersoft.com
+    gnome_workstation_bindings:
+      - >-
+        /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/power-off/
+      - >-
+        /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/terminal/
+      - >-
+        /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/files/
+    gnome_current_enabled_extensions: >-
+      {{
+        gnome_enabled_extensions_result.stdout
+        | regex_replace('^@as\\s+', '')
+        | from_yaml
+      }}
+    gnome_current_disabled_extensions: >-
+      {{
+        gnome_disabled_extensions_result.stdout
+        | regex_replace('^@as\\s+', '')
+        | from_yaml
+      }}
+    gnome_current_custom_keybindings: >-
+      {{
+        gnome_custom_keybindings_result.stdout
+        | regex_replace('^@as\\s+', '')
+        | from_yaml
+      }}
+    gnome_current_unmaximize: >-
+      {{
+        gnome_unmaximize_result.stdout
+        | regex_replace('^@as\\s+', '')
+        | from_yaml
+      }}
+    gnome_current_window_menu: >-
+      {{
+        gnome_window_menu_result.stdout
+        | regex_replace('^@as\\s+', '')
+        | from_yaml
+      }}
+
+- name: Build merged GNOME extension and shortcut lists
+  ansible.builtin.set_fact:
+    gnome_enabled_extensions: >-
+      {{
+        (
+          gnome_current_enabled_extensions
+          | reject('in', gnome_blocked_extensions + [gnome_window_list_extension])
+          | list
+        ) + [gnome_window_list_extension]
+      }}
+    gnome_disabled_extensions: >-
+      {{
+        (
+          gnome_current_disabled_extensions
+          | reject('in', gnome_blocked_extensions + [gnome_window_list_extension])
+          | list
+        ) + gnome_blocked_extensions
+      }}
+    gnome_custom_keybindings: >-
+      {{
+        (
+          gnome_current_custom_keybindings
+          | reject('in', gnome_workstation_bindings)
+          | list
+        ) + gnome_workstation_bindings
+      }}
+    gnome_unmaximize: >-
+      {{
+        gnome_current_unmaximize
+        | reject('equalto', '<Alt>F5')
+        | list
+      }}
+    gnome_window_menu: >-
+      {{
+        gnome_current_window_menu
+        | reject('equalto', '<Alt>F3')
+        | list
+      }}
+
+- name: Enable the Window List extension without replacing other enabled extensions
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - gsettings
+      - set
+      - org.gnome.shell
+      - enabled-extensions
+      - '{{ gnome_enabled_extensions | to_json }}'
+  environment: '{{ gnome_user_environment }}'
+  changed_when: true
+  when: gnome_enabled_extensions != gnome_current_enabled_extensions
+
+- name: Disable Ubuntu Dock and Desktop Icons without replacing other disabled extensions
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - gsettings
+      - set
+      - org.gnome.shell
+      - disabled-extensions
+      - '{{ gnome_disabled_extensions | to_json }}'
+  environment: '{{ gnome_user_environment }}'
+  changed_when: true
+  when: gnome_disabled_extensions != gnome_current_disabled_extensions
+
+- name: Register workstation shortcuts without replacing existing shortcuts
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - gsettings
+      - set
+      - org.gnome.settings-daemon.plugins.media-keys
+      - custom-keybindings
+      - '{{ gnome_custom_keybindings | to_json }}'
+  environment: '{{ gnome_user_environment }}'
+  changed_when: true
+  when: gnome_custom_keybindings != gnome_current_custom_keybindings
+
+- name: Remove Alt+F5 from the unmaximize shortcut list
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - gsettings
+      - set
+      - org.gnome.desktop.wm.keybindings
+      - unmaximize
+      - '{{ gnome_unmaximize | to_json }}'
+  environment: '{{ gnome_user_environment }}'
+  changed_when: true
+  when: gnome_unmaximize != gnome_current_unmaximize
+
+- name: Remove Alt+F3 from the window-menu shortcut list
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - gsettings
+      - set
+      - org.gnome.desktop.wm.keybindings
+      - activate-window-menu
+      - '{{ gnome_window_menu | to_json }}'
+  environment: '{{ gnome_user_environment }}'
+  changed_when: true
+  when: gnome_window_menu != gnome_current_window_menu
+
+- name: Check for xdg-terminal-exec
+  ansible.builtin.stat:
+    path: /usr/bin/xdg-terminal-exec
+  register: gnome_xdg_terminal
+
+- name: Resolve the logged-in user's configured terminal
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/xdg-terminal-exec
+      - --print-id
+  environment: '{{ gnome_user_environment }}'
+  register: gnome_xdg_terminal_query
+  changed_when: false
+  failed_when: false
+  when: gnome_xdg_terminal.stat.exists
+
+- name: Check for the system terminal alternative
+  ansible.builtin.stat:
+    path: /usr/bin/x-terminal-emulator
+  register: gnome_terminal_alternative
+
+- name: Ensure a default terminal launcher is available
+  ansible.builtin.assert:
+    that:
+      - >-
+        (gnome_xdg_terminal_query is defined
+        and gnome_xdg_terminal_query.rc | default(1) == 0
+        and gnome_xdg_terminal_query.stdout | default('') | trim | length > 0)
+        or gnome_terminal_alternative.stat.exists
+    fail_msg: >-
+      No default terminal launcher found. Configure xdg-terminal-exec or install
+      a terminal that provides /usr/bin/x-terminal-emulator.
+
+- name: Select the default terminal launcher command
+  ansible.builtin.set_fact:
+    gnome_terminal_launcher: >-
+      {{
+        '/usr/bin/xdg-terminal-exec'
+        if gnome_xdg_terminal_query is defined
+        and gnome_xdg_terminal_query.rc | default(1) == 0
+        and gnome_xdg_terminal_query.stdout | default('') | trim | length > 0
+        else '/usr/bin/x-terminal-emulator'
+      }}
+
+- name: Define the GNOME user settings to apply
+  ansible.builtin.set_fact:
+    gnome_dconf_settings:
+      - key: /org/gnome/mutter/dynamic-workspaces
+        value: 'false'
+      - key: /org/gnome/desktop/wm/preferences/num-workspaces
+        value: '1'
+      - key: /org/gnome/desktop/interface/enable-animations
+        value: 'false'
+      - key: /org/gnome/desktop/interface/color-scheme
+        value: "'prefer-dark'"
+      - key: /org/gnome/desktop/peripherals/mouse/natural-scroll
+        value: 'false'
+      - key: /org/gnome/desktop/peripherals/touchpad/natural-scroll
+        value: 'false'
+      - key: /org/gnome/mutter/keybindings/toggle-tiled-left
+        value: "['<Alt><Shift>Left']"
+      - key: /org/gnome/mutter/keybindings/toggle-tiled-right
+        value: "['<Alt><Shift>Right']"
+      - key: /org/gnome/desktop/wm/keybindings/close
+        value: "['<Alt>F4']"
+      - key: /org/gnome/shell/keybindings/toggle-application-view
+        value: "['<Alt>F3']"
+      - key: /org/gnome/shell/keybindings/show-screenshot-ui
+        value: "['Print']"
+      - key: /org/gnome/shell/keybindings/screenshot-window
+        value: '@as []'
+      - key: /org/gnome/shell/extensions/window-list/grouping-mode
+        value: "'never'"
+      - key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/power-off/name
+        value: "'Power Off'"
+      - key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/power-off/command
+        value: "'/usr/bin/gnome-session-quit --power-off'"
+      - key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/power-off/binding
+        value: "'<Alt>F5'"
+      - key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/terminal/name
+        value: "'Terminal'"
+      - key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/terminal/command
+        value: "'{{ gnome_terminal_launcher }}'"
+      - key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/terminal/binding
+        value: "'<Alt>t'"
+      - key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/files/name
+        value: "'Files'"
+      - key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/files/command
+        value: "'/usr/bin/nautilus --new-window'"
+      - key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gnome-wayland-trial/files/binding
+        value: "'<Alt>f'"
+
+- name: Read the current GNOME setting values
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - dconf
+      - read
+      - '{{ item.key }}'
+  environment: '{{ gnome_user_environment }}'
+  loop: '{{ gnome_dconf_settings }}'
+  register: gnome_dconf_current
+  changed_when: false
+
+- name: Apply GNOME desktop settings to the configured user
+  become: true
+  become_user: '{{ username }}'
+  ansible.builtin.command:
+    argv:
+      - dconf
+      - write
+      - '{{ item.item.key }}'
+      - '{{ item.item.value }}'
+  environment: '{{ gnome_user_environment }}'
+  loop: '{{ gnome_dconf_current.results }}'
+  when: item.stdout | trim != item.item.value
+  changed_when: true
+
+- name: Ensure the user's environment configuration directory exists
+  ansible.builtin.file:
+    path: '{{ user_home }}/.config/environment.d'
+    state: directory
+    owner: '{{ username }}'
+    group: '{{ username }}'
+    mode: '0700'
+
+- name: Configure native Wayland application backends for the user
+  ansible.builtin.copy:
+    dest: '{{ user_home }}/.config/environment.d/90-gnome-workstation.conf'
+    content: |
+      MOZ_ENABLE_WAYLAND=1
+      ELECTRON_OZONE_PLATFORM_HINT=auto
+      QT_QPA_PLATFORM=wayland;xcb
+    owner: '{{ username }}'
+    group: '{{ username }}'
+    mode: '0600'

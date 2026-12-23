@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-echo "Usage: 'PROJECT_ROOT USB_DEVICE', example '~/projects/xubuntu-workstation /dev/sda'"
+echo "Usage: 'PROJECT_ROOT USB_DEVICE', example '~/projects/workstation /dev/sda'"
 
 PROJECT_ROOT=$1
 USB_DEVICE=$2
@@ -25,7 +25,7 @@ parted --script "${USB_DEVICE}" mklabel gpt mkpart primary 0% 100%
 USB_PARTITION=${USB_DEVICE}1
 
 echo "Formatting partition ${USB_PARTITION}"
-mkfs.ext4 -vL xubuntu_setup "${USB_PARTITION}"
+mkfs.ext4 -vL ubuntu_setup "${USB_PARTITION}"
 
 echo "Mounting new partition"
 MOUNT_DIR=$(mktemp -d)
