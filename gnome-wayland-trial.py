@@ -4,6 +4,7 @@
 import ast
 import json
 import os
+import pwd
 import subprocess
 import sys
 from pathlib import Path
@@ -69,7 +70,7 @@ def check_session():
 
 
 def check_wayland():
-    if os.environ.get("XDG_SESSION_TYPE") != "wayland" or not os.environ.get("WAYLAND_DISPLAY"):
+    if os.environ.get("XDG_SESSION_TYPE") != "wayland":
         raise ValueError("Log in to an Ubuntu GNOME Wayland session first.")
     if "GNOME" not in os.environ.get("XDG_CURRENT_DESKTOP", "").upper():
         raise ValueError("This trial is intended for Ubuntu GNOME.")
@@ -112,9 +113,10 @@ def apply():
         raise ValueError("Missing /usr/bin/gnome-session-quit.")
     if command("gsettings", "get", "org.gnome.shell", "disable-user-extensions", capture=True) != "false":
         raise ValueError("GNOME user extensions are globally disabled; enable them before the trial.")
-    print("Installing Ubuntu packages gnome-shell-extensions and dconf-cli with sudo.", flush=True)
-    command("sudo", "apt-get", "update")
-    command("sudo", "apt-get", "install", "-y", "gnome-shell-extensions", "dconf-cli")
+    if command("gsettings", "list-schemas", capture=True).splitlines().count(
+        "org.gnome.shell.extensions.window-list"
+    ) != 1:
+        raise ValueError("Window List schema is unavailable after installing GNOME Shell extensions.")
     if command("dconf", "list", CUSTOM, capture=True):
         raise ValueError("The trial shortcut path is already in use.")
 
@@ -156,24 +158,84 @@ def apply():
         command("dconf", "write", key, value)
     print("Trial settings applied. Log out and back in to load extensions and environment.")
     print("Ctrl+F4 opens power-off confirmation instead of closing a browser or terminal tab.")
-    print(f"To undo: python3 {Path(__file__).resolve()} --undo")
+    print(
+        f"To undo: python3 {Path(__file__).resolve()} --user {os.environ.get('USER', '')} --undo"
+    )
+
+
+def desktop_user_session(username):
+    account = pwd.getpwnam(username)
+    sessions = command("loginctl", "list-sessions", "--no-legend", "--no-pager", capture=True)
+    for line in sessions.splitlines():
+        fields = line.split()
+        if len(fields) < 3 or fields[2] != username:
+            continue
+        properties = command(
+            "loginctl", "show-session", fields[0], "-p", "Type", "-p", "Active",
+            capture=True,
+        )
+        if dict(item.split("=", 1) for item in properties.splitlines() if "=" in item) == {
+            "Type": "wayland",
+            "Active": "yes",
+        }:
+            break
+    else:
+        raise ValueError(f"No active Wayland session found for {username}.")
+    runtime = Path(f"/run/user/{account.pw_uid}")
+    bus = runtime / "bus"
+    if not runtime.is_dir() or not bus.exists():
+        raise ValueError(f"No active user D-Bus session found for {username}.")
+    shell = command("pgrep", "-u", str(account.pw_uid), "-x", "gnome-shell", capture=True)
+    if not shell:
+        raise ValueError(f"No GNOME Shell process found for {username}.")
+    return account, runtime, bus
+
+
+def run_as_desktop_user(username, undo_requested):
+    account, runtime, bus = desktop_user_session(username)
+    if not undo_requested:
+        command("apt-get", "update")
+        command("apt-get", "install", "-y", "gnome-shell-extensions", "dconf-cli")
+    script = str(Path(__file__).resolve())
+    child = [
+        "runuser", "-u", username, "--", "env",
+        f"HOME={account.pw_dir}",
+        f"XDG_RUNTIME_DIR={runtime}",
+        f"DBUS_SESSION_BUS_ADDRESS=unix:path={bus}",
+        f"USER={username}",
+        "XDG_SESSION_TYPE=wayland",
+        "XDG_CURRENT_DESKTOP=ubuntu:GNOME",
+        sys.executable, script, "--user-session",
+    ]
+    if undo_requested:
+        child.append("--undo")
+    print(f"Applying GNOME settings for logged-in user {username}.", flush=True)
+    command(*child)
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--undo"]):
-        raise ValueError("Usage: python3 gnome-wayland-trial.py [--undo]")
-    check_session()
-    if sys.argv[1:]:
-        undo()
-    else:
+    args = sys.argv[1:]
+    if args and args[0] == "--user-session":
+        if os.geteuid() == 0 or args[1:] not in ([], ["--undo"]):
+            raise ValueError("Invalid internal user-session invocation.")
+        check_session()
         check_wayland()
-        apply()
+        if args[1:]:
+            undo()
+        else:
+            apply()
+    else:
+        if os.geteuid() != 0:
+            raise ValueError("Run this script as root; it does not require sudo.")
+        if len(args) not in (2, 3) or args[0] != "--user" or (len(args) == 3 and args[2] != "--undo"):
+            raise ValueError("Usage: python3 gnome-wayland-trial.py --user USER [--undo]")
+        run_as_desktop_user(args[1], len(args) == 3)
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (KeyError, OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"Trial failed: {error}", file=sys.stderr)
         if (STATE / "settings.json").is_file():
             print("Saved settings are available: rerun this script with --undo.", file=sys.stderr)

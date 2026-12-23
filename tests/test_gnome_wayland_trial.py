@@ -1,9 +1,11 @@
 import importlib.util
 import json
+import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 
@@ -49,6 +51,8 @@ class GnomeTrialTests(unittest.TestCase):
                 "disabled-extensions": self.values[trial.DISABLED],
                 "custom-keybindings": self.values[trial.SHORTCUTS],
             }[key]
+        if args[:2] == ("gsettings", "list-schemas"):
+            return "org.gnome.shell.extensions.window-list\n"
         if args[:2] == ("dconf", "list"):
             return ""
         if args[:2] == ("dconf", "read"):
@@ -134,6 +138,34 @@ class GnomeTrialTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "symlinked"):
             trial.apply()
         self.assertEqual([], self.calls)
+
+    def test_root_invocation_installs_without_sudo_and_runs_as_user(self):
+        account = SimpleNamespace(pw_dir="/home/tester", pw_uid=1000)
+        runtime = Path("/run/user/1000")
+        bus = runtime / "bus"
+        with patch.object(
+            trial, "desktop_user_session", return_value=(account, runtime, bus)
+        ):
+            trial.run_as_desktop_user("tester", False)
+        self.assertEqual(("apt-get", "update"), self.calls[0])
+        self.assertEqual(
+            ("apt-get", "install", "-y", "gnome-shell-extensions", "dconf-cli"),
+            self.calls[1],
+        )
+        self.assertTrue(all(call[0] != "sudo" for call in self.calls))
+        self.assertIn("runuser", self.calls[2])
+        self.assertIn("DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus", self.calls[2])
+
+    def test_root_undo_does_not_install_packages_again(self):
+        account = SimpleNamespace(pw_dir="/home/tester", pw_uid=1000)
+        runtime = Path("/run/user/1000")
+        bus = runtime / "bus"
+        with patch.object(
+            trial, "desktop_user_session", return_value=(account, runtime, bus)
+        ):
+            trial.run_as_desktop_user("tester", True)
+        self.assertEqual(1, len(self.calls))
+        self.assertIn("--undo", self.calls[0])
 
 
 if __name__ == "__main__":

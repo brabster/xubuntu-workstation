@@ -10,10 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Standalone GNOME Wayland trial**: provides a USB-copyable script and test procedure for the proposed desktop preferences, with restoration of the changed user settings.
 - **Conventional scrolling in the desktop trial**: disable natural scrolling for touchpads and mice, and leave existing configuration-directory permissions unchanged.
+- **Root-only trial invocation**: install trial packages as root without sudo, then apply and restore settings through the explicitly selected logged-in user's D-Bus session.
 
 ### Security
 
-- **Trial scope is limited**: settings and a private environment file are changed only for the logged-in user; packages are installed from the configured APT sources using sudo. The threat is an unwanted or persistent configuration change; backups, overwrite checks and an undo command reduce that risk, though undo does not remove packages. Net risk is limited to the opted-in trial; it does not configure firewall or other workstation controls. This supports Cyber Essentials secure-configuration and least-privilege practices without claiming a hardened system.
+- **Trial scope is limited**: settings and a private environment file are changed only for the selected logged-in user; packages are installed from configured APT sources by root. The threat is an unwanted or persistent configuration change; backups, overwrite checks and an undo command reduce that risk, though undo does not remove packages. Net risk is limited to the opted-in trial; it does not configure firewall or other workstation controls. This supports Cyber Essentials secure-configuration and least-privilege practices without claiming a hardened system.
 
 ## [PR #107 - Use standard OS release information](https://github.com/brabster/xubuntu-workstation/pull/107)
 

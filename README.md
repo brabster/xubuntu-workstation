@@ -31,10 +31,12 @@ disk encryption, or clipboard clearing.
    the intended installation, select passphrase-based disk encryption, not
    TPM-backed encryption. Log in to the Ubuntu Wayland session and connect to
    the internet.
-4. Insert the USB device. From a terminal in the graphical session, run
-   `python3 /path/to/usb/gnome-wayland-trial.py` as the normal user, **not**
-   with `sudo`. The script asks for sudo only to install Ubuntu's
-   `gnome-shell-extensions` and `dconf-cli` packages.
+4. Insert the USB device and open a root shell (for example, `su -` if you
+   have set a root password). Run
+   `python3 /path/to/usb/gnome-wayland-trial.py --user YOUR_USERNAME`.
+   The script installs Ubuntu's `gnome-shell-extensions` and `dconf-cli`
+   packages as root, then applies settings to that user's active GNOME Wayland
+   session. It does not use sudo.
 5. Log out and back in. Check that the dock and desktop icons are gone and
    the bottom window list shows separate buttons for multiple windows of the
    same application. Open Activities and verify there is only one workspace;
@@ -50,17 +52,16 @@ disk encryption, or clipboard clearing.
 7. Prefer password-manager autofill. If checking clipboard expiry, use a
    harmless sample, not a password; no automatic clipboard clearing is added.
 8. To restore the saved settings, run
-   `python3 /path/to/usb/gnome-wayland-trial.py --undo` from the same user
-   account and log out and back in. Undo restores the specific settings saved
-   at the start, even if they were changed afterwards. It keeps installed
-   packages and leaves a trial environment file alone if you modified it.
+   `python3 /path/to/usb/gnome-wayland-trial.py --user YOUR_USERNAME --undo`
+   from a root shell. Undo restores the specific settings saved at the start,
+   even if they were changed afterwards. It keeps installed packages and
+   leaves a trial environment file alone if you modified it.
 
 The script saves its backup under `~/.local/state/gnome-wayland-trial/` and
 refuses to overwrite an existing trial or environment file. If it stops
-after saving settings, run the undo command. It tightens permissions on
-`~/.config` and `~/.config/environment.d` to `0700`; undo does not revert
-those permissions. A full logout may end a live session, so an installed
-disposable system is preferable for testing across logins.
+after saving settings, run the undo command. A full logout may end a live
+session, so an installed disposable system is preferable for testing across
+logins.
 
 ## Supporting Materials
 
