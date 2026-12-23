@@ -46,16 +46,16 @@ disk encryption, or clipboard clearing.
    window-list should use its light-on-dark styling; verify the contrast
    visually. GTK applications may also switch to dark colors.
 6. Test Alt+F3 to open the applications view, then type to search; Alt+T opens
-   the system's default terminal; Alt+F opens Files. Alt+Left/Right tiles windows, Alt+F4 closes a
+   the system's default terminal; Alt+F opens a new Files window. Alt+Shift+Left/Right tiles windows, Alt+F4 closes a
    window, and Alt+F5 opens the power-off confirmation; cancel it. Alt+F5
    replaces the normal restore/unmaximize action. These global shortcuts take
    precedence over app shortcuts, including browser back/forward on Alt+Left/
    Right and app menu shortcuts on Alt+F or Alt+T; those two are especially
    likely to override menu mnemonics in applications. Confirm animations are
    disabled and scrolling is conventional (scroll down to move down).
-7. Press Print to capture the focused window directly, without opening the
-   region-selection interface. Confirm the screenshot is saved as expected.
-   In a new terminal, check `echo "$XDG_SESSION_TYPE"` reports `wayland` and
+7. Press Print to open GNOME's screenshot overlay and select an area, window,
+   or screen. GNOME automatically saves the screenshot in `Pictures/Screenshots`
+   and copies it to the clipboard. In a new terminal, check `echo "$XDG_SESSION_TYPE"` reports `wayland` and
    `printenv MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT QT_QPA_PLATFORM`
    reports the trial's three environment settings.
 8. Prefer password-manager autofill. If checking clipboard expiry, use a

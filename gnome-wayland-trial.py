@@ -32,12 +32,12 @@ KEYS = {
     "/org/gnome/desktop/interface/color-scheme": "'prefer-dark'",
     "/org/gnome/desktop/peripherals/mouse/natural-scroll": "false",
     "/org/gnome/desktop/peripherals/touchpad/natural-scroll": "false",
-    "/org/gnome/mutter/keybindings/toggle-tiled-left": "['<Alt>Left']",
-    "/org/gnome/mutter/keybindings/toggle-tiled-right": "['<Alt>Right']",
+    "/org/gnome/mutter/keybindings/toggle-tiled-left": "['<Alt><Shift>Left']",
+    "/org/gnome/mutter/keybindings/toggle-tiled-right": "['<Alt><Shift>Right']",
     "/org/gnome/desktop/wm/keybindings/close": "['<Alt>F4']",
     "/org/gnome/shell/keybindings/toggle-application-view": "['<Alt>F3']",
-    "/org/gnome/shell/keybindings/show-screenshot-ui": "@as []",
-    "/org/gnome/shell/keybindings/screenshot-window": "['Print']",
+    "/org/gnome/shell/keybindings/show-screenshot-ui": "['Print']",
+    "/org/gnome/shell/keybindings/screenshot-window": "@as []",
     "/org/gnome/shell/extensions/window-list/grouping-mode": "'never'",
 }
 ENABLED = "/org/gnome/shell/enabled-extensions"
@@ -90,7 +90,7 @@ def custom_settings(terminal_launcher):
     for binding, name, command_name, key in (
         ("power-off", "Power Off", "/usr/bin/gnome-session-quit --power-off", "<Alt>F5"),
         ("terminal", "Terminal", terminal_launcher, "<Alt>t"),
-        ("files", "Files", "/usr/bin/nautilus", "<Alt>f"),
+        ("files", "Files", "/usr/bin/nautilus --new-window", "<Alt>f"),
     ):
         settings.update({
             CUSTOM_BINDINGS[binding] + "name": repr(name),
@@ -212,8 +212,8 @@ def apply():
     print("Alt+F5 opens the power-off confirmation; cancel it while testing.")
     print("Alt+F4 closes a window; Alt+F3 opens the applications view.")
     print("Alt+T opens Terminal; Alt+F opens Files.")
-    print("Print captures the focused window directly.")
-    print("Alt+Left/Right tiling overrides browser back/forward shortcuts.")
+    print("Print opens the screenshot overlay; screenshots are saved and copied.")
+    print("Alt+Shift+Left/Right tiles windows.")
     print("Alt+F5 overrides the usual restore/unmaximize shortcut.")
     print("The dark color preference may also make GTK apps use dark colors.")
     print(

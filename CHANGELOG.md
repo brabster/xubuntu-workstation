@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Root-only trial invocation**: install trial packages as root without sudo, then apply and restore settings through the explicitly selected logged-in user's D-Bus session.
 - **GNOME usability refinements**: add Alt+F3 application search, Alt+T Terminal, Alt+F Files, Alt+F5 power-off confirmation, conventional Alt-arrow tiling, a dark color preference to improve window-list contrast, and direct focused-window screenshots on Print.
 - **Default terminal and screenshot settings corrected**: Alt+T prefers the configured default exposed by modern `xdg-terminal-exec`, falling back to Ubuntu's `x-terminal-emulator` alternative on older releases; it does not require GNOME Terminal. The empty screenshot-UI binding is serialized as a typed GVariant string array (`@as []`) for dconf.
+- **GNOME trial shortcut follow-up**: use Alt+Shift+Left/Right for half-tiling to avoid the browser's Alt+arrow navigation shortcuts, open Files with an explicit new-window command, and restore Print to GNOME's interactive screenshot overlay instead of direct window capture. The overlay saves screenshots and copies them to the clipboard automatically.
 
 ### Security
 

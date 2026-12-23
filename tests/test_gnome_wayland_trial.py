@@ -99,22 +99,25 @@ class GnomeTrialTests(unittest.TestCase):
                 self.values["/org/gnome/desktop/wm/keybindings/activate-window-menu"]
             ),
         )
-        self.assertEqual("['<Alt>Left']", self.values["/org/gnome/mutter/keybindings/toggle-tiled-left"])
         self.assertEqual(
-            "['<Alt>Right']", self.values["/org/gnome/mutter/keybindings/toggle-tiled-right"]
+            "['<Alt><Shift>Left']",
+            self.values["/org/gnome/mutter/keybindings/toggle-tiled-left"],
+        )
+        self.assertEqual(
+            "['<Alt><Shift>Right']",
+            self.values["/org/gnome/mutter/keybindings/toggle-tiled-right"],
         )
         self.assertEqual(
             "['<Alt>F3']", self.values["/org/gnome/shell/keybindings/toggle-application-view"]
         )
         self.assertEqual(
-            trial.variant_list([]),
-            trial.KEYS["/org/gnome/shell/keybindings/show-screenshot-ui"],
+            "['Print']", trial.KEYS["/org/gnome/shell/keybindings/show-screenshot-ui"]
         )
         self.assertEqual(
-            "@as []", self.values["/org/gnome/shell/keybindings/show-screenshot-ui"]
+            "['Print']", self.values["/org/gnome/shell/keybindings/show-screenshot-ui"]
         )
         self.assertEqual(
-            "['Print']", self.values["/org/gnome/shell/keybindings/screenshot-window"]
+            "@as []", self.values["/org/gnome/shell/keybindings/screenshot-window"]
         )
         self.assertEqual("['<Alt>F4']", self.values["/org/gnome/desktop/wm/keybindings/close"])
         self.assertEqual(
@@ -144,6 +147,10 @@ class GnomeTrialTests(unittest.TestCase):
         )
         self.assertEqual(
             "'<Alt>f'", self.values[trial.CUSTOM_BINDINGS["files"] + "binding"]
+        )
+        self.assertEqual(
+            "'/usr/bin/nautilus --new-window'",
+            self.values[trial.CUSTOM_BINDINGS["files"] + "command"],
         )
         self.assertEqual(trial.ENV_CONTENT, trial.ENV_FILE.read_text())
         self.assertEqual(0o600, trial.ENV_FILE.stat().st_mode & 0o777)
