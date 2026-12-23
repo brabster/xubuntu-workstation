@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-nordvpn set threatprotectionlite on
+nordvpn set protection on
 
 # already the default, setting a value to same value returns status code 1
 # nordvpn set killswitch on # cannot have this on at end of install, unable to login without network access

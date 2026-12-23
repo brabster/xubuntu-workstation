@@ -4,22 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [PR #114 - Trial Ubuntu GNOME Wayland desktop](https://github.com/brabster/xubuntu-workstation/pull/114)
+## [PR #114 - Ubuntu GNOME Wayland workstation](https://github.com/brabster/xubuntu-workstation/pull/114)
 
 ### Added
 
-- **Standalone GNOME Wayland trial**: provides a USB-copyable script and test procedure for the proposed desktop preferences, with restoration of the changed user settings.
-- **Conventional scrolling in the desktop trial**: disable natural scrolling for touchpads and mice, and leave existing configuration-directory permissions unchanged.
-- **Root-only trial invocation**: install trial packages as root without sudo, then apply and restore settings through the explicitly selected logged-in user's D-Bus session.
-- **GNOME usability refinements**: add Alt+F3 application search, Alt+T Terminal, Alt+F Files, Alt+F5 power-off confirmation, conventional Alt-arrow tiling, a dark color preference to improve window-list contrast, and direct focused-window screenshots on Print.
+- **Ubuntu GNOME Wayland workstation provisioning**: apply tested desktop preferences through Ansible, including conventional scrolling, Alt+F3 application search, Alt+T default terminal, Alt+F Files, Alt+F5 power-off confirmation, Alt+Shift+arrow tiling, a dark color preference, and the interactive Print screenshot overlay.
 - **Default terminal and screenshot settings corrected**: Alt+T prefers the configured default exposed by modern `xdg-terminal-exec`, falling back to Ubuntu's `x-terminal-emulator` alternative on older releases; it does not require GNOME Terminal. The empty screenshot-UI binding is serialized as a typed GVariant string array (`@as []`) for dconf.
-- **GNOME trial shortcut follow-up**: use Alt+Shift+Left/Right for half-tiling to avoid the browser's Alt+arrow navigation shortcuts, open Files with an explicit new-window command, and restore Print to GNOME's interactive screenshot overlay instead of direct window capture. The overlay saves screenshots and copies them to the clipboard automatically.
-- **Ubuntu GNOME workstation provisioning**: configure the tested desktop settings through an Ansible GNOME role, remove the obsolete standalone trial script and Xfce settings role, and remove the ineffective X11 clipboard-clearing job and its smoke test.
+- **Legacy desktop cleanup**: remove the obsolete standalone trial script, Xfce settings role, ineffective X11 clipboard-clearing job, and associated smoke test.
 
 ### Security
 
-- **Trial scope is limited**: settings and a private environment file are changed only for the selected logged-in user; packages are installed from configured APT sources by root. The threat is an unwanted or persistent configuration change; backups, overwrite checks and an undo command reduce that risk, though undo does not remove packages. Net risk is limited to the opted-in trial; it does not configure firewall or other workstation controls. This supports Cyber Essentials secure-configuration and least-privilege practices without claiming a hardened system.
-- **Ansible GNOME settings**: GNOME preferences and extension lists are applied to the configured user's active session, preserving unrelated enabled extensions and shortcuts; application environment variables are scoped to that user. The role installs the packaged window-list extension from Ubuntu's configured APT sources and removes the legacy X11 `xsel` clear job. Wayland client isolation reduces cross-application access to clipboard contents but does not expire clipboard data; users should prefer password-manager autofill and understand that GNOME screenshots are both saved and copied. Net risk is acceptable for this single-user workstation and avoids relying on an ineffective X11-only clearing mechanism; least-privilege package sourcing supports UK Cyber Essentials secure-configuration and software-update expectations.
+- **Ansible GNOME workstation threat assessment**: the role changes desktop preferences and environment variables for the configured user, enables the Ubuntu-packaged window-list extension, and removes obsolete X11 clipboard-clearing components. The main configuration risks are unintended user-setting changes and introducing extension code; merging preserves unrelated preferences, and package installation stays within configured APT sources. Wayland isolates clients from other applications' clipboard contents but does not expire clipboard data; GNOME's screenshot overlay saves and copies captures. Net risk is acceptable for this single-user workstation and supports UK Cyber Essentials secure-configuration and software-update expectations; the role is not claimed to provide comprehensive hardening.
+- **NordVPN protection setting**: configure the current `nordvpn set protection on` CLI setting instead of the removed `threatprotectionlite` setting, maintaining the intended network threat-protection baseline.
 
 ## [PR #107 - Use standard OS release information](https://github.com/brabster/xubuntu-workstation/pull/107)
 

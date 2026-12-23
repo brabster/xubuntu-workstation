@@ -32,6 +32,8 @@ The setup ends by configuring NordVPN. **Its network killswitch is OFF** until y
 
 ### Setup Distro USB
 
+This writes the supplied ISO image directly to the USB device, so it does not need Ubuntu-specific logic. Use it with the verified Ubuntu Desktop ISO; the companion download script verifies Ubuntu ISO checksums with the Ubuntu archive keyring.
+
 - wipes any existing USB content
 - run `sudo setup_linux_usb.sh iso_image_path target_usb_device` (for example, `sudo setup_linux_usb.sh ~/Downloads/ubuntu.iso /dev/sdX`)
 
@@ -48,7 +50,7 @@ The setup ends by configuring NordVPN. **Its network killswitch is OFF** until y
 - interrupt boot process, set USB as temp boot device
 - install Ubuntu Desktop using the default application selection (Ubuntu Desktop Minimal)
     - connect to the network now or during bootstrap
-    - encrypt the drive with passphrase-based LUKS; do not enable TPM-backed encryption
+    - encrypt the drive with passphrase-based LUKS; do not enable TPM-backed encryption, so startup requires explicit passphrase entry rather than TPM-based release of the disk key
 - allow reboot
 - remove USB
 - boot, decrypt and log in
@@ -75,7 +77,7 @@ A test script is provided to run on the target machine after installation as the
 ### OS install
 
 - Ubuntu Desktop Minimal install (minimise unneeded packages)
-- require passphrase-based LUKS disk encryption; do not enable TPM-backed encryption
+- require passphrase-based LUKS disk encryption; do not enable TPM-backed encryption, keeping boot unlock dependent on explicit passphrase entry rather than TPM-based release of the disk key
 - remove any packages that I know I don't need
 - disable any services that I rarely need, add service-specific start/stop via sudoers
 
