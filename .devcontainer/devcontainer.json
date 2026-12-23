@@ -1,5 +1,5 @@
 {
-  "name": "xubuntu-workstation",
+  "name": "ubuntu-workstation",
   "build": {
     "dockerfile": "Dockerfile"
   }

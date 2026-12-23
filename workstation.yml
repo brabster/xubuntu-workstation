@@ -30,14 +30,10 @@
     - role: slack
     - role: vscode
       when: not is_gh_actions
-    - role: xfce
+    - role: gnome
       when: not is_gh_actions
     - role: cups
       when: not is_gh_actions
-    - role: clipboard
-      when: not is_gh_actions
-
-
     # Enable UFW firewall unless running in CI
     - role: ufw
       when: not is_gh_actions

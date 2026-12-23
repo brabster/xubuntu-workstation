@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [PR #114 - Ubuntu GNOME Wayland workstation](https://github.com/brabster/xubuntu-workstation/pull/114)
+
+### Added
+
+- **Ubuntu GNOME Wayland workstation provisioning**: apply tested desktop preferences through Ansible, including conventional scrolling, Alt+F3 application search, Alt+T default terminal, Alt+F Files, Alt+F5 power-off confirmation, Alt+Shift+arrow tiling, a dark color preference, and the interactive Print screenshot overlay.
+- **Default terminal and screenshot settings corrected**: Alt+T prefers the configured default exposed by modern `xdg-terminal-exec`, falling back to Ubuntu's `x-terminal-emulator` alternative on older releases; it does not require GNOME Terminal. The empty screenshot-UI binding is serialized as a typed GVariant string array (`@as []`) for dconf.
+- **Legacy desktop cleanup**: remove the obsolete standalone trial script, Xfce settings role, ineffective X11 clipboard-clearing job, and associated smoke test.
+
+### Security
+
+- **Ansible GNOME workstation threat assessment**: the role changes desktop preferences and environment variables for the configured user, enables the Ubuntu-packaged window-list extension, and removes obsolete X11 clipboard-clearing components. The main configuration risks are unintended user-setting changes and introducing extension code; merging preserves unrelated preferences, and package installation stays within configured APT sources. Wayland isolates clients from other applications' clipboard contents but does not expire clipboard data; GNOME's screenshot overlay saves and copies captures. Net risk is acceptable for this single-user workstation and supports UK Cyber Essentials secure-configuration and software-update expectations; the role is not claimed to provide comprehensive hardening.
+- **NordVPN protection setting**: configure the current `nordvpn set protection on` CLI setting instead of the removed `threatprotectionlite` setting, maintaining the intended network threat-protection baseline.
+
 ## [PR #107 - Use standard OS release information](https://github.com/brabster/xubuntu-workstation/pull/107)
 
 ### Fixed
