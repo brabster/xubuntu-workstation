@@ -15,6 +15,7 @@ stale_after: 2027-04-04T00:00:00Z
 4. **Offer diagnosis**: explain the most evidence-backed understanding of the problem before proposing changes.
 5. **Offer options when warranted**: do this for ambiguous, risky, or architectural choices; skip broad option trees for narrow fixes.
 6. **Produce a plan for review**: describe the intended path before implementation when the task is non-trivial.
+   For consequential architectural or workflow choices, use the [ADR process and template](../../adr/README.md); drafting approval does not accept the proposed decision.
 7. **Keep the merge request description decision-aligned**: keep early MR descriptions high-level while decisions are still fluid, then update them whenever the agreed approach changes materially so reviews and automation stay in sync with the implementation.
 8. **Implement incrementally**: make the smallest secure change that satisfies the agreed direction.
 9. **Validate on evidence**: run the smallest relevant checks early, then broader validation before completion.

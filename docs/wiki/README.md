@@ -59,5 +59,6 @@ This directory is the repository's working OKF-style wiki for agent and contribu
 - keep entries short, practical, and action-oriented
 - keep workflow guidance aligned with review tooling expectations, including checking that merge request descriptions still match the agreed approach after material changes
 - when a decision changes, update the wiki entry and link the relevant ADR/PR
+- record consequential architectural or workflow choices using the [ADR process and template](../adr/README.md); proposed decisions are not accepted policy
 - add new canonical guidance in the decomposed section pages (`steering/`, `linting/`, `decisions/`)
 - use git history and `CHANGELOG.md` as the default change record for wiki updates; add a dedicated `log.md` only when a subtree needs extra human-written scope history beyond what normal repository history provides

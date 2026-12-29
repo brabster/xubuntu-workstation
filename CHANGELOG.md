@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+
+- **A lightweight ADR process and template**: extends the existing canonical records with explicit proposal approval, supersession, and wiki discovery.
+- **ADR 0002 proposes a shared knowledge framework**: separates reusable setup from local knowledge and upstream contributions from reviewed consumer adoption. Repository creation and extraction are deferred.
+
+### Security
+
+- **Workstation runtime risk is unchanged**: this documentation-only proposal introduces no execution or access changes. It records upstream instruction-propagation and sensitive-contribution threats, with reviewed local snapshots and explicit policy boundaries as the proposed controls; these support controlled change and least-privilege expectations without claiming a compliance change.
+
 ## [PR #107 - Use standard OS release information](https://github.com/brabster/xubuntu-workstation/pull/107)
 
 ### Fixed
