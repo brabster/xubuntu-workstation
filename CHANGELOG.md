@@ -11,9 +11,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **A lightweight ADR process and template**: keeps canonical, tagged decision records in the wiki, with PR review and linked superseding decisions instead of duplicate summaries or mandatory status metadata.
 - **ADR 0002 records a shared knowledge framework direction**: separates reusable setup from local knowledge and upstream contributions from reviewed consumer adoption. Repository creation and extraction are deferred.
 
+### Changed
+
+- **KB evaluation CI is temporarily suspended**: the existing job is visibly skipped pending [issue #116](https://github.com/brabster/xubuntu-workstation/issues/116), and manual behavioral runs and attestations are no longer required during the suspension.
+
 ### Security
 
 - **Workstation runtime risk is unchanged**: this documentation-only decision introduces no execution or access changes. It records upstream instruction-propagation and sensitive-contribution threats, with reviewed local snapshots and explicit policy boundaries as the intended controls; these support controlled change and least-privilege expectations without claiming a compliance change.
+- **Agent-guidance regression detection is weakened temporarily**: skipping the KB job means stale behavioral evidence or changed agent behavior may reach merge unnoticed. Human review and the corpus-integrity tests in the scoped Ansible lint workflow remain, but do not replace behavioral evaluation; net assurance is reduced until issue #116 is resolved. Workstation controls are unchanged; controlled-change expectations under UK Cyber Essentials remain relevant.
 
 ## [PR #107 - Use standard OS release information](https://github.com/brabster/xubuntu-workstation/pull/107)
 

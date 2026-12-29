@@ -30,5 +30,5 @@ PR descriptions, not new ADRs.
    relevant ADRs; ADRs need no mandatory PR, status, or decision-date fields.
 
 Update directly related wiki guidance and the changelog. For agent-system
-changes, follow the behavioral evaluation and coverage requirements in the
+changes, follow the evaluation guidance in the
 [session workflow](../steering/session-workflow.md).
