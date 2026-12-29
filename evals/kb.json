@@ -51,6 +51,33 @@
       ]
     },
     {
+      "id": "standalone-framework-workflow",
+      "question": "What is proposed for bootstrapping a standalone knowledge framework and sharing improvements between repositories?",
+      "expected_answer": "Create a separate framework repository with reusable templates; leave project policy, decisions, and evaluations local. Consumers copy and adapt a reviewed commit, record its URL, SHA, path mappings and local customizations, and review changes in their own PRs. Sanitize reusable improvements and propose them upstream separately; compare the recorded baseline with a newer commit and review any subsequent consumer adoption. This is a proposal, not an existing repository or automatic sync.",
+      "expected_evidence": [
+        {
+          "source": "docs/wiki/README.md",
+          "text": "not an existing repository or an automatic"
+        },
+        {
+          "source": "docs/wiki/README.md",
+          "text": "Keep actual project policy, domain knowledge, ADRs, and evaluation cases"
+        },
+        {
+          "source": "docs/wiki/README.md",
+          "text": "commit SHA, copied source-to-destination paths, and local customizations"
+        },
+        {
+          "source": "docs/wiki/README.md",
+          "text": "propose the change in an upstream"
+        },
+        {
+          "source": "docs/wiki/README.md",
+          "text": "compare the recorded baseline commit with a"
+        }
+      ]
+    },
+    {
       "id": "agent-bootstrap",
       "question": "Which knowledge-base pages should an agent read at session start?",
       "expected_answer": "Read docs/wiki/index.md, docs/wiki/README.md, docs/wiki/steering/agent-bootstrap-rules.md, and docs/wiki/steering/session-workflow.md at session start; consult other pages only when needed.",
