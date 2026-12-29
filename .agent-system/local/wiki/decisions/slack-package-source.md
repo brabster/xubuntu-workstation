@@ -19,11 +19,11 @@ stale_after: 2027-03-26T00:00:00Z
 - Supply-chain note: vendoring the public key is only acceptable with explicit fingerprint validation and clear provenance; do not replace one opaque bootstrap path with another.
 
 Canonical sources:
-- [Slack role tasks](../../../roles/slack/tasks/main.yml)
-- [Vendored Slack packagecloud key](../../../roles/slack/files/slack-packagecloud.asc)
-- [PR #73 changelog entry](../../../CHANGELOG.md)
+- [Slack role tasks](../../../../roles/slack/tasks/main.yml)
+- [Vendored Slack packagecloud key](../../../../roles/slack/files/slack-packagecloud.asc)
+- [PR #73 changelog entry](../../../../CHANGELOG.md)
 
 Related concepts:
-- [Vendor repo diagnostics](../steering/vendor-repo-diagnostics.md)
+- [Vendor repo diagnostics](../../../agent-knowledge/wiki/steering/vendor-repo-diagnostics.md)
 - [Recent-Ubuntu simple paths](../steering/recent-ubuntu-simple-paths.md)
-- [Cost-tiered agent selection](../steering/cost-tiered-agent-selection.md)
+- [Cost-tiered agent selection](../../../agent-knowledge/wiki/steering/cost-tiered-agent-selection.md)

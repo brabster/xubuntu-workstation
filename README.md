@@ -117,4 +117,4 @@ For local Ansible linting, install dev dependencies and enable the repository gi
 
 CI also runs `ansible-lint` on the playbooks and roles before merge.
 
-Contributor and agent steering for this repository lives in [AGENTS.md](./AGENTS.md) and the versioned wiki under [docs/wiki/](./docs/wiki/).
+Contributor and agent steering for this repository lives in [AGENTS.md](./AGENTS.md) and the versioned wikis under [.agent-system/](./.agent-system/): general guidance in [agent-knowledge/](./.agent-system/agent-knowledge/) and repository knowledge in [local/wiki/](./.agent-system/local/wiki/).

@@ -13,8 +13,11 @@ Use ADRs for consequential architectural or workflow choices with meaningful
 alternatives or lasting consequences. Routine implementation details belong in
 PR descriptions, not new ADRs.
 
+ADRs belong to the repository making the decision, in its own
+`.agent-system/local/wiki/decisions/`, not in the shared knowledge base.
+
 1. Copy the [ADR template](./adr-template.md) to a descriptive filename with
-   the next unused four-digit number in this directory. Keep existing numbers
+   the next unused four-digit number in that directory. Keep existing numbers
    stable and resolve numbering conflicts before merge.
 2. Record the context, decision, alternatives, and consequences. Include
    security and compliance implications and reconsideration triggers when
@@ -26,7 +29,7 @@ PR descriptions, not new ADRs.
    new ADR and link it to the old one; link the old record forward as well.
    Clarifications and implementation evidence may be added without rewriting
    the original rationale.
-5. Link the record from the [decisions index](./index.md). PRs may reference
+5. Link the record from that repository's decisions index. PRs may reference
    relevant ADRs; ADRs need no mandatory PR, status, or decision-date fields.
 
 Update directly related wiki guidance and the changelog. For agent-system

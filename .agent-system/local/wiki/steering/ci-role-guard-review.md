@@ -16,6 +16,6 @@ stale_after: 2027-03-26T00:00:00Z
 - After a role is back in CI, consider whether moving it earlier in the playbook will produce faster feedback while the role is being stabilised.
 
 Related concepts:
-- [CI as enforcement gate](./ci-as-enforcement-gate.md)
+- [CI as enforcement gate](../../../agent-knowledge/wiki/steering/ci-as-enforcement-gate.md)
 - [CI feedback playbook ordering](./ci-feedback-playbook-ordering.md)
 - [Recent-Ubuntu simple paths](./recent-ubuntu-simple-paths.md)

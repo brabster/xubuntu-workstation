@@ -23,10 +23,8 @@ stale_after: 2027-04-04T00:00:00Z
 11. **Keep helper-script tests focused and current**: add or update focused unit tests for repository-owned Python scripts by default, run them locally before finishing, and keep the tests aligned with the script's observable behavior.
 12. **Run normal security validation before closing**: do not stop at functional checks for helper scripts or other code changes; complete the usual review and security-validation path as well.
 13. **Iterate until accepted**: respond to review, new evidence, or external research by refining the implementation, re-aligning the MR description if needed, and repeating validation.
-14. **For agent sessions, verify lint bootstrap first**: confirm hook-based lint prerequisites are active (for example `.githooks` hooks path and lint dependencies) before relying on pre-commit behavior.
-15. **Capture reusable lessons before closing**: when a session discovers durable steering, workflow, linting, or decision guidance, update the relevant OKF wiki pages and keep any contributor-facing summary aligned in `CHANGELOG.md`.
-16. **Knowledge evaluations temporarily suspended**: CI and the requirement to run or attest behavioral cases are suspended pending [issue #116](https://github.com/brabster/xubuntu-workstation/issues/116). The skipped job does not mean evaluations passed. Review agent-system changes with that coverage gap in mind; do not record a passing attestation for evaluations that were not run.
-17. **Maintain evaluation cases where useful**: when changing the knowledge base, `AGENTS.md`, prompts, or agent capabilities, consider whether `evals/kb.json` needs updates for meaningful behavior changes. The offline evidence-integrity test may still be run locally; it does not evaluate agent behavior.
+14. **Capture reusable lessons before closing**: when a session discovers durable steering, workflow, linting, or decision guidance, update the relevant OKF wiki pages and keep any contributor-facing summary aligned in `CHANGELOG.md`.
+15. **Maintain evaluation cases where useful**: when changing the knowledge base, `AGENTS.md`, prompts, or agent capabilities, consider whether `evals/kb.json` needs updates for meaningful behavior changes. Evidence-integrity tests do not evaluate agent behavior; never report evaluations as passed if they were not run.
 
 Related concepts:
 - [Agent bootstrap rules](./agent-bootstrap-rules.md)

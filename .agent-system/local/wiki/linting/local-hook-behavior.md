@@ -16,4 +16,4 @@ stale_after: 2027-03-26T00:00:00Z
 
 Related concepts:
 - [CI lint behavior](./ci-lint-behavior.md)
-- [CI as enforcement gate](../steering/ci-as-enforcement-gate.md)
+- [CI as enforcement gate](../../../agent-knowledge/wiki/steering/ci-as-enforcement-gate.md)

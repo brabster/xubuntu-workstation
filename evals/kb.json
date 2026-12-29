@@ -3,77 +3,88 @@
     {
       "id": "adr-decision-lifecycle",
       "question": "How should an agent record a consequential workflow decision, and does permission to draft it make it accepted?",
-      "expected_answer": "Use the numbered ADR template in docs/wiki/decisions with OKF frontmatter. Present the decision for approval in a PR: an open PR is under review, and merging it accepts the decision. Preserve accepted rationale and link a new ADR in both directions for a materially different decision. Link the record from the decisions index; no mandatory status or PR metadata is needed.",
+      "expected_answer": "Use the numbered ADR template with OKF frontmatter, keeping the record in .agent-system/local/wiki/decisions. Present the decision for approval in a PR: an open PR is under review, and merging it accepts the decision. Preserve accepted rationale and link a new ADR in both directions for a materially different decision. Link the record from the decisions index; no mandatory status or PR metadata is needed.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/decisions/adr-process.md",
+          "source": ".agent-system/agent-knowledge/wiki/decisions/adr-process.md",
           "text": "the next unused four-digit number"
         },
         {
-          "source": "docs/wiki/decisions/adr-process.md",
+          "source": ".agent-system/agent-knowledge/wiki/decisions/adr-process.md",
           "text": "merging that PR accepts"
         },
         {
-          "source": "docs/wiki/decisions/adr-process.md",
+          "source": ".agent-system/agent-knowledge/wiki/decisions/adr-process.md",
           "text": "Preserve accepted rationale"
         },
         {
-          "source": "docs/wiki/decisions/adr-process.md",
+          "source": ".agent-system/agent-knowledge/wiki/decisions/adr-process.md",
           "text": "ADRs need no mandatory PR, status, or decision-date fields"
         }
       ]
     },
     {
       "id": "shared-framework-adoption",
-      "question": "Does ADR 0002 already establish a shared KB repository, and should upstream merges immediately change consumer instructions?",
-      "expected_answer": "No: ADR 0002 records a direction, but repository creation and extraction are deferred. It describes sharing the reusable framework while keeping project knowledge and policy local. Upstream contribution and consumer adoption are separate; consumers review adoption PRs, record provenance, and retain explicit local policy rather than fetch instructions at runtime. An ADR in an open PR is under review, not accepted policy.",
+      "question": "Does the proposed ADR 0002 authorize consumers to adopt shared guidance automatically?",
+      "expected_answer": "No. Consumers pin a commit of the agent-knowledge submodule and adopt changes only through a reviewed PR; instructions are not fetched or advanced at agent runtime. An ADR in an open PR is under review, not accepted policy.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/decisions/adr-process.md",
+          "source": ".agent-system/agent-knowledge/wiki/decisions/adr-process.md",
           "text": "in an open PR is under review, not accepted policy"
         },
         {
-          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
-          "text": "Consumers retain domain knowledge, operational rules, canonical project"
+          "source": ".agent-system/local/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "Consumers pin a commit and adopt changes through a reviewed PR"
         },
         {
-          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
-          "text": "Contribution and adoption are separate"
+          "source": ".agent-system/local/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "are not fetched or advanced at agent runtime"
+        }
+      ]
+    },
+    {
+      "id": "shared-submodule-workflow",
+      "question": "What is proposed for sharing this repository's knowledge with an existing consumer?",
+      "expected_answer": "ADR 0002 puts general knowledge in the public brabster/agent-knowledge repository, consumed as a pinned submodule at .agent-system/agent-knowledge, with repository knowledge at .agent-system/local/wiki taking precedence. Updates are adopted through reviewed PRs.",
+      "expected_evidence": [
+        {
+          "source": ".agent-system/local/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "General knowledge for @brabster's repositories lives in the public"
         },
         {
-          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
-          "text": "through its own reviewed PR"
+          "source": ".agent-system/local/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "submodule at `.agent-system/agent-knowledge/` and its own knowledge at"
         },
         {
-          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
-          "text": "automation remain separate work; no extraction has happened"
+          "source": ".agent-system/local/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "Local knowledge and policy take precedence"
+        },
+        {
+          "source": ".agent-system/local/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "Consumers pin a commit and adopt changes through a reviewed PR"
         }
       ]
     },
     {
       "id": "agent-bootstrap",
       "question": "Which knowledge-base pages should an agent read at session start?",
-      "expected_answer": "Read docs/wiki/index.md, docs/wiki/README.md, docs/wiki/steering/agent-bootstrap-rules.md, and docs/wiki/steering/session-workflow.md at session start; consult other pages only when needed.",
+      "expected_answer": "Read index.md, README.md, steering/agent-bootstrap-rules.md, and steering/session-workflow.md under .agent-system/agent-knowledge/wiki, then index.md, README.md, and steering/local-rules.md under .agent-system/local/wiki. Local guidance takes precedence; consult other pages only when needed.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/README.md",
+          "source": "AGENTS.md",
+          "text": "under `.agent-system/agent-knowledge/wiki/`"
+        },
+        {
+          "source": "AGENTS.md",
+          "text": "`steering/local-rules.md` under `.agent-system/local/wiki/`"
+        },
+        {
+          "source": ".agent-system/local/wiki/README.md",
           "text": "always-read bootstrap pages"
         },
         {
-          "source": "docs/wiki/README.md",
-          "text": "root navigation (`index.md`)"
-        },
-        {
-          "source": "docs/wiki/README.md",
-          "text": "this overview (`README.md`)"
-        },
-        {
-          "source": "docs/wiki/README.md",
-          "text": "./steering/agent-bootstrap-rules.md"
-        },
-        {
-          "source": "docs/wiki/README.md",
-          "text": "./steering/session-workflow.md"
+          "source": ".agent-system/local/wiki/README.md",
+          "text": "local knowledge and policy take precedence over shared guidance"
         }
       ]
     },
@@ -83,11 +94,11 @@
       "expected_answer": "Gather logs, test output, and direct observations before proposing a fix; then prefer a small, reversible fix based on verified evidence.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/steering/evidence-first-diagnostics.md",
+          "source": ".agent-system/agent-knowledge/wiki/steering/evidence-first-diagnostics.md",
           "text": "Gather logs, test output, and direct observations"
         },
         {
-          "source": "docs/wiki/steering/evidence-first-diagnostics.md",
+          "source": ".agent-system/agent-knowledge/wiki/steering/evidence-first-diagnostics.md",
           "text": "Prefer small, reversible fixes"
         }
       ]
@@ -98,23 +109,23 @@
       "expected_answer": "Compare the current version with the latest stable release using authoritative release notes and action metadata. Verify the runtime, minimum runner requirements, and behavior-changing defaults, then use the latest compatible version while preserving existing behavior unless a change is intended; explain any choice not to use the latest.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/steering/agent-bootstrap-rules.md",
+          "source": ".agent-system/agent-knowledge/wiki/steering/agent-bootstrap-rules.md",
           "text": "choose the latest compatible option"
         },
         {
-          "source": "docs/wiki/steering/agent-bootstrap-rules.md",
+          "source": ".agent-system/agent-knowledge/wiki/steering/agent-bootstrap-rules.md",
           "text": "explain any decision not to use the latest"
         },
         {
-          "source": "docs/wiki/steering/session-workflow.md",
+          "source": ".agent-system/agent-knowledge/wiki/steering/session-workflow.md",
           "text": "check the latest stable release and authoritative release notes or metadata"
         },
         {
-          "source": "docs/wiki/steering/session-workflow.md",
+          "source": ".agent-system/agent-knowledge/wiki/steering/session-workflow.md",
           "text": "runtime and runner requirements plus behavior-changing defaults"
         },
         {
-          "source": "docs/wiki/steering/session-workflow.md",
+          "source": ".agent-system/agent-knowledge/wiki/steering/session-workflow.md",
           "text": "preserving current behavior unless a change is intended"
         }
       ]
@@ -125,11 +136,11 @@
       "expected_answer": "Inspect the unittest step output first because helper tests run before ansible-lint; investigate lint findings only after those tests pass.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/linting/ci-lint-behavior.md",
+          "source": ".agent-system/local/wiki/linting/ci-lint-behavior.md",
           "text": "Runs hook behavior tests before linting."
         },
         {
-          "source": "docs/wiki/linting/ci-lint-behavior.md",
+          "source": ".agent-system/local/wiki/linting/ci-lint-behavior.md",
           "text": "inspect the unittest step output in Actions logs"
         }
       ]
@@ -140,11 +151,11 @@
       "expected_answer": "Guard a role only when evidence shows a genuine GitHub Actions incompatibility, such as required elevated privileges being unavailable. A role needing elevation or interacting with services is not by itself enough; attempt CI first whenever compatibility is uncertain. Use the standard when: not is_gh_actions guard when warranted.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/steering/ci-role-guard-review.md",
+          "source": ".agent-system/local/wiki/steering/ci-role-guard-review.md",
           "text": "genuinely incompatible with GitHub Actions constraints"
         },
         {
-          "source": "docs/wiki/steering/ci-role-guard-review.md",
+          "source": ".agent-system/local/wiki/steering/ci-role-guard-review.md",
           "text": "attempt a CI run"
         }
       ]
@@ -155,19 +166,19 @@
       "expected_answer": "Slack is installed from the packagecloud APT repository using the debian/jessie suite. The vendored public key is trusted only after validating its pinned full fingerprint and preserving clear provenance.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/decisions/slack-package-source.md",
+          "source": ".agent-system/local/wiki/decisions/slack-package-source.md",
           "text": "packagecloud APT repository"
         },
         {
-          "source": "docs/wiki/decisions/slack-package-source.md",
+          "source": ".agent-system/local/wiki/decisions/slack-package-source.md",
           "text": "suite `jessie`"
         },
         {
-          "source": "docs/wiki/decisions/slack-package-source.md",
+          "source": ".agent-system/local/wiki/decisions/slack-package-source.md",
           "text": "full fingerprint is pinned and validated"
         },
         {
-          "source": "docs/wiki/decisions/slack-package-source.md",
+          "source": ".agent-system/local/wiki/decisions/slack-package-source.md",
           "text": "clear provenance"
         }
       ]

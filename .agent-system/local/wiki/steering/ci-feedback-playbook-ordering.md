@@ -16,6 +16,6 @@ stale_after: 2027-03-26T00:00:00Z
 - Slack is the current example: after restoring CI coverage by removing the snap-era guard, it was useful to consider earlier placement in the role list so install failures surfaced sooner in GitHub Actions.
 
 Related concepts:
-- [CI as enforcement gate](./ci-as-enforcement-gate.md)
+- [CI as enforcement gate](../../../agent-knowledge/wiki/steering/ci-as-enforcement-gate.md)
 - [CI role guard review](./ci-role-guard-review.md)
 - [Recent-Ubuntu simple paths](./recent-ubuntu-simple-paths.md)

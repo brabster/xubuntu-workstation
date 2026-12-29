@@ -16,7 +16,7 @@ stale_after: 2027-03-26T00:00:00Z
 - Simplicity also includes reducing CI iteration time when a small ordering change can surface active failures earlier.
 
 Related concepts:
-- [Simplicity by default](./simplicity-default.md)
+- [Simplicity by default](../../../agent-knowledge/wiki/steering/simplicity-default.md)
 - [CI role guard review](./ci-role-guard-review.md)
 - [CI feedback playbook ordering](./ci-feedback-playbook-ordering.md)
-- [Vendor repo diagnostics](./vendor-repo-diagnostics.md)
+- [Vendor repo diagnostics](../../../agent-knowledge/wiki/steering/vendor-repo-diagnostics.md)
