@@ -33,7 +33,7 @@ This directory is the repository's working OKF-style wiki for agent and contribu
 - [Root index](./index.md): top-level navigation for progressive disclosure.
 - [Steering](./steering/): playbooks describing operating principles.
 - [Linting](./linting/): lint toolchain behavior and controls.
-- [Decisions](./decisions/): ADR-backed decision summaries, while canonical ADR records remain in `docs/adr/` so their status, date, and PR context stay in a conventional ADR location.
+- [Decisions](./decisions/): canonical ADRs, decision knowledge, and the ADR process.
 - [Specification reference](./okf_spec_v0.2.md): imported OKF v0.2 reference from GoogleCloudPlatform/open-knowledge-format.
 
 ## Memory versus wiki
@@ -59,6 +59,6 @@ This directory is the repository's working OKF-style wiki for agent and contribu
 - keep entries short, practical, and action-oriented
 - keep workflow guidance aligned with review tooling expectations, including checking that merge request descriptions still match the agreed approach after material changes
 - when a decision changes, update the wiki entry and link the relevant ADR/PR
-- record consequential architectural or workflow choices using the [ADR process and template](../adr/README.md); proposed decisions are not accepted policy
+- record consequential architectural or workflow choices using the [ADR process and template](./decisions/adr-process.md); decisions under review are not accepted policy
 - add new canonical guidance in the decomposed section pages (`steering/`, `linting/`, `decisions/`)
 - use git history and `CHANGELOG.md` as the default change record for wiki updates; add a dedicated `log.md` only when a subtree needs extra human-written scope history beyond what normal repository history provides

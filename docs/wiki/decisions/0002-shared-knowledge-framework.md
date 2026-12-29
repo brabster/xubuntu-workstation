@@ -1,10 +1,13 @@
-# ADR 0002: Separate the reusable knowledge framework from repository knowledge
+---
+type: Decision
+title: Separate the reusable knowledge framework from repository knowledge
+description: Share reusable knowledge setup while retaining local policy and reviewed consumer adoption.
+tags: [decisions, adr, kb]
+generated: { by: github-copilot/coding-agent, at: 2026-12-29T15:32:35Z }
+stale_after: 2027-06-29T00:00:00Z
+---
 
-- Status: Proposed
-- Date: 2026-12-29
-- Related PR: Not yet opened
-- Supersedes: None
-- Superseded by: None
+# ADR 0002: Separate the reusable knowledge framework from repository knowledge
 
 ## Context
 
@@ -14,12 +17,12 @@ cause drift and repeated review. Centralizing all knowledge, however, would
 mix project-specific rules and decisions with generic framework guidance.
 
 This repository already uses a minimal agent bootstrap, lookup-on-demand wiki
-pages, canonical ADRs in `docs/adr/`, and repository-specific knowledge
+pages, canonical ADRs in `docs/wiki/decisions/`, and repository-specific knowledge
 evaluations. Those boundaries should survive extraction.
 
 ## Decision
 
-Propose a dedicated repository for the reusable knowledge framework, with
+Use a dedicated repository for the reusable knowledge framework, with
 reviewed local copies in consuming repositories.
 
 - The shared framework owns bootstrap conventions, wiki structure, generic
@@ -38,11 +41,11 @@ reviewed local copies in consuming repositories.
   tooling or runtime fetching. Automate adoption only after there is evidence
   that the manual workflow warrants it.
 
-This change bootstraps decision recording only. Creating the shared repository,
+This ADR records the direction only. Creating the shared repository,
 choosing its name and visibility, extracting files, and implementing update
 automation remain separate work; no extraction has happened.
 
-## Options compared
+## Alternatives
 
 | Option | Benefits | Drawbacks |
 | --- | --- | --- |
@@ -69,8 +72,8 @@ automation remain separate work; no extraction has happened.
 - Rationale: reviewed local snapshots, recorded provenance, explicit local
   policy, and consumer-side evaluation limit automatic propagation. Upstream
   contributions must exclude secrets and private project knowledge.
-- Net risk: this documentation-only proposal leaves workstation runtime risk
-  unchanged. The proposed adoption model reduces propagation risk relative
+- Net risk: this documentation-only decision leaves workstation runtime risk
+  unchanged. The adoption model reduces propagation risk relative
   to runtime fetching, but creates a shared source that still needs normal
   access control and review.
 - UK Cyber Essentials: no current change to workstation controls. Future

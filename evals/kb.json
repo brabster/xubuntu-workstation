@@ -3,50 +3,50 @@
     {
       "id": "adr-decision-lifecycle",
       "question": "How should an agent record a consequential workflow decision, and does permission to draft it make it accepted?",
-      "expected_answer": "Use the numbered ADR template in docs/adr and start as Proposed. Permission to draft is not acceptance: explicit decision approval is required. Preserve accepted rationale and use a linked superseding ADR for a materially different decision. Add a linked wiki summary for discovery.",
+      "expected_answer": "Use the numbered ADR template in docs/wiki/decisions with OKF frontmatter. Present the decision for approval in a PR: an open PR is under review, and merging it accepts the decision. Preserve accepted rationale and link a new ADR in both directions for a materially different decision. Link the record from the decisions index; no mandatory status or PR metadata is needed.",
       "expected_evidence": [
         {
-          "source": "docs/adr/README.md",
-          "text": "Start with **Proposed** status"
+          "source": "docs/wiki/decisions/adr-process.md",
+          "text": "the next unused four-digit number"
         },
         {
-          "source": "docs/adr/README.md",
-          "text": "not merely permission to draft it"
+          "source": "docs/wiki/decisions/adr-process.md",
+          "text": "merging that PR accepts"
         },
         {
-          "source": "docs/adr/README.md",
+          "source": "docs/wiki/decisions/adr-process.md",
           "text": "Preserve accepted rationale"
         },
         {
-          "source": "docs/adr/README.md",
-          "text": "Add a short summary under `docs/wiki/decisions/`"
+          "source": "docs/wiki/decisions/adr-process.md",
+          "text": "ADRs need no mandatory PR, status, or decision-date fields"
         }
       ]
     },
     {
       "id": "shared-framework-adoption",
       "question": "Does ADR 0002 already establish a shared KB repository, and should upstream merges immediately change consumer instructions?",
-      "expected_answer": "No: ADR 0002 is proposed, not accepted or implemented, and repository creation and extraction are deferred. It proposes sharing the reusable framework while keeping project knowledge and policy local. Upstream contribution and consumer adoption are separate; consumers review adoption PRs, record provenance, and retain explicit local policy rather than fetch instructions at runtime.",
+      "expected_answer": "No: ADR 0002 records a direction, but repository creation and extraction are deferred. It describes sharing the reusable framework while keeping project knowledge and policy local. Upstream contribution and consumer adoption are separate; consumers review adoption PRs, record provenance, and retain explicit local policy rather than fetch instructions at runtime. An ADR in an open PR is under review, not accepted policy.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/decisions/adr-0002-shared-knowledge-framework-summary.md",
-          "text": "proposed, not accepted or implemented"
+          "source": "docs/wiki/decisions/adr-process.md",
+          "text": "in an open PR is under review, not accepted policy"
         },
         {
-          "source": "docs/wiki/decisions/adr-0002-shared-knowledge-framework-summary.md",
-          "text": "repository-specific knowledge, policy, ADRs, and evaluations remain local"
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "Consumers retain domain knowledge, operational rules, canonical project"
         },
         {
-          "source": "docs/wiki/decisions/adr-0002-shared-knowledge-framework-summary.md",
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
           "text": "Contribution and adoption are separate"
         },
         {
-          "source": "docs/wiki/decisions/adr-0002-shared-knowledge-framework-summary.md",
-          "text": "consumers adopt changes through their own reviewed PRs"
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "through its own reviewed PR"
         },
         {
-          "source": "docs/wiki/decisions/adr-0002-shared-knowledge-framework-summary.md",
-          "text": "Repository creation, extraction, and synchronization tooling are deferred"
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "automation remain separate work; no extraction has happened"
         }
       ]
     },
