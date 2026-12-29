@@ -27,7 +27,7 @@ AGENT_SYSTEM_DIRECTORIES = (
     ".github/agents",
     ".github/instructions",
     ".github/prompts",
-    "docs/wiki",
+    ".agent-system",
     "prompts",
 )
 

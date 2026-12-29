@@ -15,5 +15,4 @@ stale_after: 2027-03-26T00:00:00Z
 
 Related concepts:
 - [Simplicity by default](./simplicity-default.md)
-- [Recent-Ubuntu simple paths](./recent-ubuntu-simple-paths.md)
 - [Evidence-first diagnostics](./evidence-first-diagnostics.md)

@@ -23,4 +23,3 @@ Related concepts:
 - [Agent bootstrap rules](./agent-bootstrap-rules.md)
 - [Session workflow](./session-workflow.md)
 - [Simplicity by default](./simplicity-default.md)
-- [CI lint behavior](../linting/ci-lint-behavior.md)

@@ -26,4 +26,3 @@ Checklist:
 
 Related concepts:
 - [Evidence-first diagnostics](./evidence-first-diagnostics.md)
-- [Slack package source](../decisions/slack-package-source.md)
