@@ -44,87 +44,34 @@ This directory is the repository's working OKF-style wiki for agent and contribu
   - a few expensive-to-rediscover facts
 - repository rules, workflow, examples, and decision rationale should live in versioned wiki pages, not in broad memory injection
 
-## Standalone framework proposal
+## Shared knowledge consumption proposal
 
-[ADR 0002](./decisions/0002-shared-knowledge-framework.md) chooses a shared
-framework with reviewed local copies. The following is a proposed way to put
-that direction into practice, not an existing repository or an automatic
-sync mechanism. Repository name, visibility, maintainers, and permissions
-still need an owner decision.
+[ADR 0002](./decisions/0002-shared-knowledge-framework.md) records the
+accepted direction to separate reusable setup from local knowledge. The
+proposed [ADR 0003](./decisions/0003-reuse-knowledge-repository-through-submodules.md)
+reconsiders how to distribute that setup, based on the existing
+[tw-site-mkdocs consumer](https://github.com/brabster/tw-site-mkdocs): use
+this repository as a pinned Git submodule instead of extracting a separate
+template repository and copying files. ADR 0003 is under review, not accepted
+policy.
 
-### Upstream layout and extraction
+### Consumer workflow if ADR 0003 is accepted
 
-Start a separate Git repository with a README explaining setup, contribution,
-review, and adoption. Keep a versioned `templates/` tree that mirrors the
-paths consumers will copy:
+1. Add this repository as a submodule at a consumer-chosen path and initialize
+   it for fresh checkouts. The consumer's Git tree records the exact commit.
+2. Keep the consumer bootstrap small: point to only applicable shared pages.
+   Keep project-specific policy, decisions, domain knowledge, and evaluations
+   in the consumer's own files; local policy takes precedence.
+3. Propose reusable improvements here in an upstream PR after removing
+   consumer-specific and sensitive information. An upstream merge does not
+   update consumers.
+4. Adopt changes by reviewing a consumer PR that updates the submodule
+   commit. Do not automatically advance the pin or fetch instructions at
+   agent runtime.
 
-```text
-templates/
-  AGENTS.md
-  docs/wiki/
-    index.md
-    README.md
-    steering/
-      agent-bootstrap-rules.md
-      session-workflow.md
-    decisions/
-      index.md
-      adr-process.md
-      adr-template.md
-```
-
-Derive these templates from the corresponding files here, but remove or
-generalize workstation-specific guidance, links, ownership, dates, and
-evaluation requirements. Preserve valid links and OKF frontmatter in the
-result. The upstream README should explain what each template provides and
-how to customize it; include generic validation guidance and examples only
-after checking that they are reusable and may be shared. Review licenses
-before copying third-party material, including the imported OKF specification.
-
-Keep actual project policy, domain knowledge, ADRs, and evaluation cases in
-each consumer, not in the shared templates; never include secrets in the
-templates. For example, this repository's Ansible and workstation guidance,
-existing decisions, and
-`evals/kb.json` remain here. Consumer policy takes precedence where it
-explicitly differs from shared guidance.
-
-### Bootstrap a consumer
-
-1. Choose a reviewed upstream commit and copy the needed files from
-   `templates/` to the corresponding paths in the consumer. Merge with
-   existing files instead of overwriting local knowledge. No network access
-   or upstream checkout is required at agent runtime.
-2. Adapt the agent entry point, wiki navigation, links, metadata, and generic
-   wording to the consumer. Keep local policies and decisions distinct and
-   make overrides explicit. Check that the entry point references files that
-   actually exist locally.
-3. In the consumer's wiki overview, record the upstream repository URL,
-   commit SHA, copied source-to-destination paths, and local customizations.
-   This is the baseline for the next update, not an instruction to fetch
-   and execute upstream content.
-4. Submit a consumer PR with the copy and provenance. Review instruction
-   changes, links, and local policy conflicts; run the consumer's applicable
-   checks and behavioral evaluations where enabled. The current suspension
-   of this repository's behavioral evaluations remains in effect.
-
-### Contribute and adopt updates
-
-When work in a consumer reveals reusable guidance, first separate the
-general lesson from local details. Remove secrets and private information,
-check that the material can be shared, and propose the change in an upstream
-PR using an authorized branch or fork. Link the originating work only if it
-is accessible and appropriate to share. Review and merge upstream separately;
-an upstream merge does not modify any consumer.
-
-To adopt an upstream update, compare the recorded baseline commit with a
-chosen newer upstream commit for the copied paths. Review the upstream diff
-alongside the consumer's recorded customizations, apply the relevant changes
-manually, and resolve conflicts in favor of explicit local policy. In a
-separate consumer PR, update the baseline SHA, path mapping and customization
-record, explain any omitted changes, and run the applicable checks and
-behavioral evaluations. Other consumers may adopt independently or defer.
-Use ordinary Git history and PR review; introduce synchronization automation
-only if experience shows it is needed.
+This is intentionally not a claim that every page in this workstation
+repository is generic. Consumers must select applicable guidance and treat
+the rest as repository-specific.
 
 ## Authoring rules (OKF v0.2 aligned)
 

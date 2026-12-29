@@ -45,6 +45,10 @@ This ADR records the direction only. Creating the shared repository,
 choosing its name and visibility, extracting files, and implementing update
 automation remain separate work; no extraction has happened.
 
+A proposed successor, [ADR 0003](./0003-reuse-knowledge-repository-through-submodules.md),
+reconsiders the distribution mechanism in light of an existing consumer. Until
+that proposal is accepted, this ADR remains the current decision.
+
 ## Alternatives
 
 | Option | Benefits | Drawbacks |

@@ -51,29 +51,29 @@
       ]
     },
     {
-      "id": "standalone-framework-workflow",
-      "question": "What is proposed for bootstrapping a standalone knowledge framework and sharing improvements between repositories?",
-      "expected_answer": "Create a separate framework repository with reusable templates; leave project policy, decisions, and evaluations local. Consumers copy and adapt a reviewed commit, record its URL, SHA, path mappings and local customizations, and review changes in their own PRs. Sanitize reusable improvements and propose them upstream separately; compare the recorded baseline with a newer commit and review any subsequent consumer adoption. This is a proposal, not an existing repository or automatic sync.",
+      "id": "shared-submodule-workflow",
+      "question": "What is proposed for sharing this repository's knowledge with an existing consumer?",
+      "expected_answer": "ADR 0003 proposes using this repository as the shared source through a pinned submodule, as tw-site-mkdocs already does. Consumers select relevant shared pages, keep local policy and knowledge in their own files, contribute reusable improvements upstream separately, and review submodule commit updates in consumer PRs. This is a proposal under review, not a separate template repository or automatic sync.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/README.md",
-          "text": "not an existing repository or an automatic"
+          "source": "docs/wiki/decisions/0003-reuse-knowledge-repository-through-submodules.md",
+          "text": "as a Git submodule at"
         },
         {
-          "source": "docs/wiki/README.md",
-          "text": "Keep actual project policy, domain knowledge, ADRs, and evaluation cases"
+          "source": "docs/wiki/decisions/0003-reuse-knowledge-repository-through-submodules.md",
+          "text": "pin it to a reviewed"
         },
         {
-          "source": "docs/wiki/README.md",
-          "text": "commit SHA, copied source-to-destination paths, and local customizations"
+          "source": "docs/wiki/decisions/0003-reuse-knowledge-repository-through-submodules.md",
+          "text": "keep their own policies, domain knowledge, decisions, and"
         },
         {
-          "source": "docs/wiki/README.md",
-          "text": "propose the change in an upstream"
+          "source": "docs/wiki/decisions/0003-reuse-knowledge-repository-through-submodules.md",
+          "text": "reviewing a PR that updates the recorded submodule"
         },
         {
-          "source": "docs/wiki/README.md",
-          "text": "compare the recorded baseline commit with a"
+          "source": "docs/wiki/decisions/0003-reuse-knowledge-repository-through-submodules.md",
+          "text": "ADR 0002 only on the choice to create"
         }
       ]
     },
