@@ -1,94 +1,103 @@
 ---
 type: Decision
-title: Separate the reusable knowledge framework from repository knowledge
-description: Share reusable knowledge setup while retaining local policy and reviewed consumer adoption.
+title: Reuse the existing knowledge repository through pinned submodules
+description: Use this repository as the shared knowledge source and let consumers adopt reviewed commits as submodules.
 tags: [decisions, adr, kb]
-generated: { by: github-copilot/coding-agent, at: 2026-12-29T15:32:35Z }
+generated: { by: github-copilot/coding-agent, at: 2026-12-29T20:23:00Z }
 stale_after: 2027-06-29T00:00:00Z
 ---
 
-# ADR 0002: Separate the reusable knowledge framework from repository knowledge
+# ADR 0002: Reuse the existing knowledge repository through pinned submodules
 
 ## Context
 
-The KB approach developed in this repository is now being used in other
-repositories. Keeping independently maintained copies of reusable setup can
-cause drift and repeated review. Centralizing all knowledge, however, would
-mix project-specific rules and decisions with generic framework guidance.
+An earlier version of this ADR chose a separate framework repository with
+reviewed local copies, but no extraction or consumer migration has happened.
+The current proposal replaces that distribution approach with a simpler one,
+based on an existing consumer.
 
-This repository already uses a minimal agent bootstrap, lookup-on-demand wiki
-pages, canonical ADRs in `docs/wiki/decisions/`, and repository-specific knowledge
-evaluations. Those boundaries should survive extraction.
+[tw-site-mkdocs](https://github.com/brabster/tw-site-mkdocs) already uses this
+repository as a Git submodule at `.agent-system/xubuntu-workstation`. Its
+`AGENTS.md` points agents to selected shared guidance, while
+`.agent-system/local/wiki/` holds site-specific knowledge. This shows that a
+consumer can reuse the existing repository without first extracting a new
+template repository.
+
+This repository is not wholly generic: it contains workstation policy,
+operations, and decisions. A consumer therefore needs a small, intentional
+bootstrap that selects relevant pages and makes local policy boundaries clear.
+Submodules require initialization and deliberate commit updates, but their
+gitlink records the exact upstream commit used by the consumer.
 
 ## Decision
 
-Use a dedicated repository for the reusable knowledge framework, with
-reviewed local copies in consuming repositories.
+Use this repository as the shared source for now; do not create a separate
+framework repository or copy a parallel template tree.
 
-- The shared framework owns bootstrap conventions, wiki structure, generic
-  steering, ADR templates, and reusable validation guidance.
-- Consumers retain domain knowledge, operational rules, canonical project
-  ADRs, and repository-specific evaluations. Local overrides are explicit;
-  shared guidance must not implicitly override repository policy.
-- Consumers propose generalizable improvements through upstream PRs. Remove
-  repository-specific or sensitive material before contributing.
-- Contribution and adoption are separate: an upstream merge does not
-  automatically change consumer instructions. Each consumer adopts updates
-  through its own reviewed PR and relevant checks and behavioral evaluations.
-- Adoption PRs record the upstream repository and commit plus any local
-  customizations, so the copied baseline and deviations are reviewable.
-- Begin with ordinary Git copies and PRs, without custom synchronization
-  tooling or runtime fetching. Automate adoption only after there is evidence
-  that the manual workflow warrants it.
+- Consumers may add this repository as a submodule and pin it to a reviewed
+  commit. Their bootstrap should name only the shared pages relevant to that
+  consumer, rather than loading the entire wiki.
+- Consumers keep their own policies, domain knowledge, decisions, and
+  evaluations in local files. Local policy takes precedence, and irrelevant
+  workstation guidance must not be treated as consumer policy.
+- Consumers initialize the submodule when setting up a checkout and adopt
+  upstream changes by reviewing a PR that updates the recorded submodule
+  commit. Do not fetch or execute changing upstream instructions at runtime
+  or automatically advance the pinned commit.
+- General improvements are proposed and reviewed in this repository. Keep
+  consumer-specific or sensitive knowledge local; upstream contribution and
+  consumer adoption remain separate changes.
 
-This ADR records the direction only. Creating the shared repository,
-choosing its name and visibility, extracting files, and implementing update
-automation remain separate work; no extraction has happened.
-
-A proposed successor, [ADR 0003](./0003-reuse-knowledge-repository-through-submodules.md),
-reconsiders the distribution mechanism in light of an existing consumer. Until
-that proposal is accepted, this ADR remains the current decision.
+This replaces the earlier ADR 0002 choice to create a separate framework
+repository and distribute copied files. Its ownership boundaries, separate
+upstream contribution and consumer adoption, and reviewed consumer updates
+remain in effect.
 
 ## Alternatives
 
 | Option | Benefits | Drawbacks |
 | --- | --- | --- |
-| Shared framework with reviewed local copies | One upstream improvement path; explicit adoption; local policy stays visible | Copies require updates and customization tracking |
-| Template repository only | Simple initial bootstrap | Existing consumers drift without an update process |
-| Git submodule or subtree | Explicit upstream relationship | More Git complexity and awkward local customization |
-| Runtime fetching of shared guidance | Immediate propagation | Network dependency and instructions changing without consumer review |
-| Centralize every repository's knowledge | One storage location | Blurs ownership, exposes unrelated context, and couples project decisions |
+| Existing repository as a pinned submodule | Reuses the current source and workflow; no extraction or duplicate template tree; each consumer controls its pinned commit | Includes workstation-specific material; requires submodule initialization and Git familiarity |
+| Separate framework repository with copied templates | Clean generic boundary and no submodule requirement for consumers | Requires extraction, curation, and a second source to maintain |
+| Continue manual copies | Flexible and easy to customize; consumers work without a submodule checkout | Copies drift and provenance/customization records need manual upkeep |
+| Runtime fetching of shared guidance | Consumers can see current upstream content immediately | Adds a network dependency and changes agent instructions without a reviewed consumer commit |
 
 ## Consequences
 
-- Generic improvements can be reviewed once upstream, while consumer adoption
-  remains independently controlled.
-- Local knowledge remains useful without network access to the shared repository.
-- Reviewers must distinguish reusable framework changes from local policy.
-- Manual adoption can lag, and provenance needs deliberate maintenance.
-- Each repository still owns acceptance and supersession of its own ADRs.
+- The existing repository remains the single upstream source while the
+  consumer set and reusable boundary are small.
+- Consumer history records exactly which shared commit was adopted; updates
+  remain independently reviewable and may be deferred.
+- Consumers must initialize submodules on fresh checkouts and maintain a
+  concise list of applicable shared pages. A successful submodule update does
+  not make every upstream page relevant or safe to apply locally.
+- This avoids the extraction work proposed in the current PR, but does not
+  make this workstation-focused repository a generic framework. Reassess if
+  its project-specific content makes consumer use confusing or risky.
 
 ## Security and compliance assessment
 
-- Threat model: shared instructions can influence agent actions across multiple
-  repositories; upstream compromise, accidental policy changes, or sensitive
-  contributions could propagate harm.
-- Rationale: reviewed local snapshots, recorded provenance, explicit local
-  policy, and consumer-side evaluation limit automatic propagation. Upstream
-  contributions must exclude secrets and private project knowledge.
-- Net risk: this documentation-only decision leaves workstation runtime risk
-  unchanged. The adoption model reduces propagation risk relative
-  to runtime fetching, but creates a shared source that still needs normal
-  access control and review.
-- UK Cyber Essentials: no current change to workstation controls. Future
-  extraction should preserve controlled changes, least-privilege repository
-  access, and maintained guidance; this is not itself a compliance guarantee.
+- Threat model: changes to shared agent guidance can influence multiple
+  consumers, and upstream contributions could accidentally expose private
+  project knowledge.
+- Rationale: consumers pin a commit and review updates through their own PRs;
+  local policy remains explicit. Upstream changes still require normal review,
+  and contributions must exclude secrets and private information. The
+  consumer bootstrap must limit guidance to relevant pages.
+- Net risk: no runtime fetching or workstation execution/access changes are
+  introduced. A shared source can still propagate harmful guidance after a
+  consumer approves an update, so consumer review remains essential.
+- UK Cyber Essentials: workstation controls are unchanged. Reviewed,
+  least-privilege repository access and controlled consumer updates remain
+  relevant; this ADR is not a compliance guarantee.
 
 ## Reconsideration triggers
 
-- Manual adoption repeatedly causes material drift or consumes substantial effort.
-- Many consumers need identical changes with few local customizations.
-- Shared guidance repeatedly conflicts with local policy.
-- Consumer evaluations reveal that the framework/local boundary is ineffective.
-- Git-native integration demonstrably reduces maintenance without weakening
-  review or local ownership.
+- Workstation-specific material repeatedly confuses consumers or causes
+  guidance to be misapplied.
+- Consumers need a small, stable generic subset that is impractical to select
+  from this repository.
+- Submodule setup or reviewed commit updates create recurring maintenance
+  problems.
+- A separate framework can be maintained without duplicating or weakening
+  review of the current source.

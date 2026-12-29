@@ -9,8 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 
 - **A lightweight ADR process and template**: keeps canonical, tagged decision records in the wiki, with PR review and linked superseding decisions instead of duplicate summaries or mandatory status metadata.
-- **ADR 0002 records a shared knowledge framework direction**: separates reusable setup from local knowledge and upstream contributions from reviewed consumer adoption. Repository creation and extraction are deferred.
-- **ADR 0003 proposes using this repository as the shared source**: builds on an existing consumer's pinned submodule and local wiki overlay instead of creating a separate template repository; the proposal is pending review.
+- **ADR 0002 is revised to propose pinned submodule reuse**: based on an existing consumer, it replaces the unimplemented separate-repository and copied-template approach while retaining local policy boundaries and reviewed adoption.
 
 ### Changed
 
@@ -19,7 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Security
 
 - **Workstation runtime risk is unchanged**: this documentation-only decision introduces no execution or access changes. It records upstream instruction-propagation and sensitive-contribution threats, with reviewed local snapshots and explicit policy boundaries as the intended controls; these support controlled change and least-privilege expectations without claiming a compliance change.
-- **The submodule proposal makes no access or execution changes**: it retains reviewed, pinned consumer adoption, explicit policy boundaries, and sanitization before upstream sharing to limit instruction-propagation and disclosure risks. Net workstation risk and UK Cyber Essentials controls are unchanged.
+- **The revised ADR makes no access or execution changes**: it retains reviewed, pinned consumer adoption, explicit policy boundaries, and sanitization before upstream sharing to limit instruction-propagation and disclosure risks. Net workstation risk and UK Cyber Essentials controls are unchanged.
 - **Agent-guidance regression detection is weakened temporarily**: skipping the KB job means stale behavioral evidence or changed agent behavior may reach merge unnoticed. Human review and the corpus-integrity tests in the scoped Ansible lint workflow remain, but do not replace behavioral evaluation; net assurance is reduced until issue #116 is resolved. Workstation controls are unchanged; controlled-change expectations under UK Cyber Essentials remain relevant.
 
 ## [PR #107 - Use standard OS release information](https://github.com/brabster/xubuntu-workstation/pull/107)

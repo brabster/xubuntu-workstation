@@ -25,8 +25,8 @@
     },
     {
       "id": "shared-framework-adoption",
-      "question": "Does ADR 0002 already establish a shared KB repository, and should upstream merges immediately change consumer instructions?",
-      "expected_answer": "No: ADR 0002 records a direction, but repository creation and extraction are deferred. It describes sharing the reusable framework while keeping project knowledge and policy local. Upstream contribution and consumer adoption are separate; consumers review adoption PRs, record provenance, and retain explicit local policy rather than fetch instructions at runtime. An ADR in an open PR is under review, not accepted policy.",
+      "question": "Does the proposed ADR 0002 authorize consumers to adopt shared guidance automatically?",
+      "expected_answer": "No. The revised ADR 0002 proposes using this repository as a pinned submodule, but the proposal remains under review until its PR is merged. Consumers keep their own policies and knowledge, and adopt upstream changes only through a reviewed PR that updates the pinned commit; instructions are not fetched or advanced at runtime.",
       "expected_evidence": [
         {
           "source": "docs/wiki/decisions/adr-process.md",
@@ -34,46 +34,46 @@
         },
         {
           "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
-          "text": "Consumers retain domain knowledge, operational rules, canonical project"
+          "text": "Use this repository as the shared source for now"
         },
         {
           "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
-          "text": "Contribution and adoption are separate"
+          "text": "pin it to a reviewed"
         },
         {
           "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
-          "text": "through its own reviewed PR"
+          "text": "reviewing a PR that updates the recorded submodule"
         },
         {
           "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
-          "text": "automation remain separate work; no extraction has happened"
+          "text": "Do not fetch or execute changing upstream instructions at runtime"
         }
       ]
     },
     {
       "id": "shared-submodule-workflow",
       "question": "What is proposed for sharing this repository's knowledge with an existing consumer?",
-      "expected_answer": "ADR 0003 proposes using this repository as the shared source through a pinned submodule, as tw-site-mkdocs already does. Consumers select relevant shared pages, keep local policy and knowledge in their own files, contribute reusable improvements upstream separately, and review submodule commit updates in consumer PRs. This is a proposal under review, not a separate template repository or automatic sync.",
+      "expected_answer": "The revised ADR 0002 proposes using this repository as the shared source through a pinned submodule, as tw-site-mkdocs already does. Consumers select relevant shared pages, keep local policy and knowledge in their own files, contribute reusable improvements upstream separately, and review submodule commit updates in consumer PRs. This revised proposal is under review, not a separate template repository or automatic sync.",
       "expected_evidence": [
         {
-          "source": "docs/wiki/decisions/0003-reuse-knowledge-repository-through-submodules.md",
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
           "text": "as a Git submodule at"
         },
         {
-          "source": "docs/wiki/decisions/0003-reuse-knowledge-repository-through-submodules.md",
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
           "text": "pin it to a reviewed"
         },
         {
-          "source": "docs/wiki/decisions/0003-reuse-knowledge-repository-through-submodules.md",
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
           "text": "keep their own policies, domain knowledge, decisions, and"
         },
         {
-          "source": "docs/wiki/decisions/0003-reuse-knowledge-repository-through-submodules.md",
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
           "text": "reviewing a PR that updates the recorded submodule"
         },
         {
-          "source": "docs/wiki/decisions/0003-reuse-knowledge-repository-through-submodules.md",
-          "text": "ADR 0002 only on the choice to create"
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "This replaces the earlier ADR 0002 choice to create"
         }
       ]
     },

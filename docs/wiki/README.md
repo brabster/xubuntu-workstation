@@ -46,16 +46,15 @@ This directory is the repository's working OKF-style wiki for agent and contribu
 
 ## Shared knowledge consumption proposal
 
-[ADR 0002](./decisions/0002-shared-knowledge-framework.md) records the
-accepted direction to separate reusable setup from local knowledge. The
-proposed [ADR 0003](./decisions/0003-reuse-knowledge-repository-through-submodules.md)
-reconsiders how to distribute that setup, based on the existing
+[ADR 0002](./decisions/0002-shared-knowledge-framework.md) proposes using
+this repository as the shared source, based on the existing
 [tw-site-mkdocs consumer](https://github.com/brabster/tw-site-mkdocs): use
 this repository as a pinned Git submodule instead of extracting a separate
-template repository and copying files. ADR 0003 is under review, not accepted
-policy.
+template repository and copying files. This replaces the earlier ADR 0002
+distribution approach; no extraction or consumer migration has happened. The
+revised ADR is under review, not accepted policy.
 
-### Consumer workflow if ADR 0003 is accepted
+### Consumer workflow if the revised ADR is accepted
 
 1. Add this repository as a submodule at a consumer-chosen path and initialize
    it for fresh checkouts. The consumer's Git tree records the exact commit.
