@@ -1,8 +1,13 @@
-# ADR 0001: Local lint hook and version management approach
+---
+type: Decision
+title: Local lint hook and version management approach
+description: Use a native git hook and shared dependency management with CI as the lint enforcement gate.
+tags: [decisions, adr, linting]
+generated: { by: github-copilot/coding-agent, at: 2026-12-29T15:32:35Z }
+stale_after: 2027-06-29T00:00:00Z
+---
 
-- Status: Accepted
-- Date: 2026-09-26
-- Related PR: [#71](https://github.com/brabster/xubuntu-workstation/pull/71)
+# ADR 0001: Local lint hook and version management approach
 
 ## Context
 
@@ -28,7 +33,7 @@ Adopt the lower-dependency local setup model now, and revisit only if developer 
 
 Implementation for this repository uses `requirements-dev.txt` plus `.githooks/pre-commit`, and runs lint over the full scoped targets (`roles/`, `workstation.y*ml`, `test.y*ml`) rather than changed-file selection.
 
-## Options compared
+## Alternatives
 
 ### Option A: Keep pre-commit package + current CI pin
 

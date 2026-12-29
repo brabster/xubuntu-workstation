@@ -1,6 +1,56 @@
 {
   "cases": [
     {
+      "id": "adr-decision-lifecycle",
+      "question": "How should an agent record a consequential workflow decision, and does permission to draft it make it accepted?",
+      "expected_answer": "Use the numbered ADR template in docs/wiki/decisions with OKF frontmatter. Present the decision for approval in a PR: an open PR is under review, and merging it accepts the decision. Preserve accepted rationale and link a new ADR in both directions for a materially different decision. Link the record from the decisions index; no mandatory status or PR metadata is needed.",
+      "expected_evidence": [
+        {
+          "source": "docs/wiki/decisions/adr-process.md",
+          "text": "the next unused four-digit number"
+        },
+        {
+          "source": "docs/wiki/decisions/adr-process.md",
+          "text": "merging that PR accepts"
+        },
+        {
+          "source": "docs/wiki/decisions/adr-process.md",
+          "text": "Preserve accepted rationale"
+        },
+        {
+          "source": "docs/wiki/decisions/adr-process.md",
+          "text": "ADRs need no mandatory PR, status, or decision-date fields"
+        }
+      ]
+    },
+    {
+      "id": "shared-framework-adoption",
+      "question": "Does ADR 0002 already establish a shared KB repository, and should upstream merges immediately change consumer instructions?",
+      "expected_answer": "No: ADR 0002 records a direction, but repository creation and extraction are deferred. It describes sharing the reusable framework while keeping project knowledge and policy local. Upstream contribution and consumer adoption are separate; consumers review adoption PRs, record provenance, and retain explicit local policy rather than fetch instructions at runtime. An ADR in an open PR is under review, not accepted policy.",
+      "expected_evidence": [
+        {
+          "source": "docs/wiki/decisions/adr-process.md",
+          "text": "in an open PR is under review, not accepted policy"
+        },
+        {
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "Consumers retain domain knowledge, operational rules, canonical project"
+        },
+        {
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "Contribution and adoption are separate"
+        },
+        {
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "through its own reviewed PR"
+        },
+        {
+          "source": "docs/wiki/decisions/0002-shared-knowledge-framework.md",
+          "text": "automation remain separate work; no extraction has happened"
+        }
+      ]
+    },
+    {
       "id": "agent-bootstrap",
       "question": "Which knowledge-base pages should an agent read at session start?",
       "expected_answer": "Read docs/wiki/index.md, docs/wiki/README.md, docs/wiki/steering/agent-bootstrap-rules.md, and docs/wiki/steering/session-workflow.md at session start; consult other pages only when needed.",

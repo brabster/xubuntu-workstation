@@ -15,4 +15,4 @@ stale_after: 2027-03-26T00:00:00Z
 Related concepts:
 - [Local hook behavior](./local-hook-behavior.md)
 - [CI lint behavior](./ci-lint-behavior.md)
-- [ADR 0001 lint tooling summary](../decisions/adr-0001-lint-tooling-summary.md)
+- [ADR 0001 lint tooling approach](../decisions/0001-lint-tooling-approach.md)

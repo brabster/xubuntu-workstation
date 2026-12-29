@@ -8,6 +8,8 @@ permissions:
   contents: read
 jobs:
   evals:
+    # Temporarily disabled pending https://github.com/brabster/xubuntu-workstation/issues/116
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - name: checkout
